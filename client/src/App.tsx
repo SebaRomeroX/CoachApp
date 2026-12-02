@@ -69,18 +69,26 @@ export default function App() {
       </header>
 
       <main className="layout">
+        <section className="panel" aria-labelledby="new-trainee-heading">
+          <h2 id="new-trainee-heading">New trainee</h2>
+          <TraineeForm onAdd={addTrainee} />
+        </section>
+
+        <section className="panel" aria-labelledby="new-exercise-heading">
+          <h2 id="new-exercise-heading">New exercise</h2>
+          <ExerciseForm
+            onAdd={addExercise}
+            takenNames={exercises.map((exercise) => exercise.name)}
+          />
+        </section>
+
         <section className="panel" aria-labelledby="trainees-heading">
           <h2 id="trainees-heading">Trainees</h2>
-          <TraineeForm onAdd={addTrainee} />
           <TraineeList items={trainees} onSelect={setSelectedTraineeId} />
         </section>
 
         <section className="panel" aria-labelledby="exercises-heading">
           <h2 id="exercises-heading">Exercises</h2>
-          <ExerciseForm
-            onAdd={addExercise}
-            takenNames={exercises.map((exercise) => exercise.name)}
-          />
           <ExerciseList items={exercises} onRequestRemove={requestRemoveExercise} />
         </section>
       </main>

@@ -113,8 +113,9 @@ Newest first. One entry per working session: date, what happened, what's next.
 - Trainee DNI added as a required field, shown in the list.
 - Exercise names are unique: trimmed, whitespace-collapsed, case-insensitive.
 - Deletes go through a native <dialog> confirmation (Esc / backdrop cancels).
-- Trainee list is now chips; a chip opens a detail modal (DNI, email, notes, added)
-  with Delete inside it. Shared useDialog hook backs all modals.
+- Trainee list restored to rows in its own panel, separate from the form; clicking a
+  row opens the detail modal (DNI, email, notes, added) with Delete inside it.
+  Shared useDialog hook backs all modals.
 - localStorage persistence behind a versioned envelope:
   coachapp.trainees, coachapp.exercises.
 - `npm run build` (tsc + vite) passes.

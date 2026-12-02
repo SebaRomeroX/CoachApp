@@ -11,14 +11,19 @@ export function TraineeList({ items, onSelect }: Props) {
   }
 
   return (
-    <ul className="chips">
-      {items.map((trainee) => (
-        <li key={trainee.id}>
-          <button type="button" className="chip" onClick={() => onSelect(trainee.id)}>
-            {trainee.name}
-          </button>
-        </li>
-      ))}
+    <ul className="list">
+      {items.map((trainee) => {
+        const meta = [trainee.dni, trainee.email, trainee.notes].filter(Boolean).join(' · ');
+
+        return (
+          <li key={trainee.id}>
+            <button type="button" className="row" onClick={() => onSelect(trainee.id)}>
+              <span className="row-title">{trainee.name}</span>
+              {meta && <span className="row-meta">{meta}</span>}
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }
