@@ -1,0 +1,23 @@
+export const GROUPS = ['push', 'pull', 'legs', 'core', 'full body'] as const;
+
+export type Group = (typeof GROUPS)[number];
+
+export interface Trainee {
+  id: string;
+  name: string;
+  email?: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface Exercise {
+  id: string;
+  name: string;
+  group?: Group;
+  description?: string;
+  createdAt: string;
+}
+
+/** Fields a form provides; id and createdAt are assigned on insert. */
+export type TraineeDraft = Omit<Trainee, 'id' | 'createdAt'>;
+export type ExerciseDraft = Omit<Exercise, 'id' | 'createdAt'>;
