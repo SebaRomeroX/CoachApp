@@ -1,15 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { useDialog } from '../lib/useDialog';
-import type { Trainee } from '../types';
+import type { Exercise, Trainee } from '../types';
+import { RoutineSection } from './RoutineSection';
 
 interface Props {
   trainee: Trainee | null;
+  exercises: Exercise[];
   onClose: () => void;
   onDelete: (trainee: Trainee) => void;
   onSave: (trainee: Trainee) => void;
 }
 
-export function TraineeDetailDialog({ trainee, onClose, onDelete, onSave }: Props) {
+export function TraineeDetailDialog({ trainee, exercises, onClose, onDelete, onSave }: Props) {
   const ref = useDialog(trainee !== null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(trainee?.name ?? '');
@@ -44,6 +46,24 @@ export function TraineeDetailDialog({ trainee, onClose, onDelete, onSave }: Prop
 
     onSave(updated);
     setEditing(false);
+  }
+
+  function addToRoutine(exerciseId: string) {
+    if (!trainee) return;
+
+    const routine = trainee.routine ?? [];
+    if (routine.includes(exerciseId)) return;
+
+    onSave({ ...trainee, routine: [...routine, exerciseId] });
+  }
+
+  function removeFromRoutine(exerciseId: string) {
+    if (!trainee) return;
+
+    onSave({
+      ...trainee,
+      routine: (trainee.routine ?? []).filter((id) => id !== exerciseId),
+    });
   }
 
   return (
@@ -142,6 +162,13 @@ export function TraineeDetailDialog({ trainee, onClose, onDelete, onSave }: Prop
                 <dd>{new Date(trainee.createdAt).toLocaleDateString()}</dd>
               </div>
             </dl>
+
+            <RoutineSection
+              exercises={exercises}
+              routineIds={trainee.routine ?? []}
+              onAdd={addToRoutine}
+              onRemove={removeFromRoutine}
+            />
 
             <div className="dialog-actions split">
               <button

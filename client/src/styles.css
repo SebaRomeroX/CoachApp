@@ -308,3 +308,64 @@ button:hover {
 .danger-text {
   color: var(--danger);
 }
+
+.routine {
+  margin: 0 0 1.25rem;
+}
+
+.routine h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.routine-list {
+  list-style: none;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.routine-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+
+.routine-empty {
+  margin: 0 0 0.6rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.routine-add {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.routine-add select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--fg);
+  font-size: 0.82rem;
+}
+
+.routine-add button {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

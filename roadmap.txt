@@ -98,6 +98,8 @@ D-007 | 2026-12-02 | OPEN     | Single trainer account vs multi-trainer tenancy?
         from day one.
 D-008 | 2026-12-02 | ACCEPTED | TypeScript on the client | Types on models and log payloads
         pay for themselves; build-time only, no runtime dependency added.
+D-009 | 2026-12-02 | ACCEPTED | Routine = ordered exercise IDs stored on the trainee | Smallest
+        step that works; promotes to a Routine model when assignments/history arrive.
 
 Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 
@@ -118,6 +120,8 @@ Newest first. One entry per working session: date, what happened, what's next.
   Shared useDialog hook backs all modals.
 - Trainee detail modal can edit in place (name, DNI, email, notes); Save writes
   back to the list, Esc cancels the edit before closing the modal.
+- Trainee modal gained a Routine section: add/remove existing exercises, stored as
+  an ordered ID list on the trainee. Deleting an exercise prunes it from routines.
 - localStorage persistence behind a versioned envelope:
   coachapp.trainees, coachapp.exercises.
 - `npm run build` (tsc + vite) passes.

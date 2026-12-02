@@ -8,6 +8,7 @@ export interface Trainee {
   dni: string;
   email?: string;
   notes?: string;
+  routine?: string[];
   createdAt: string;
 }
 

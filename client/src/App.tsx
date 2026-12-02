@@ -60,6 +60,13 @@ export default function App() {
       setTrainees((prev) => prev.filter((item) => item.id !== pendingDelete.id));
     } else {
       setExercises((prev) => prev.filter((item) => item.id !== pendingDelete.id));
+      setTrainees((prev) =>
+        prev.map((trainee) =>
+          trainee.routine?.includes(pendingDelete.id)
+            ? { ...trainee, routine: trainee.routine.filter((id) => id !== pendingDelete.id) }
+            : trainee,
+        ),
+      );
     }
 
     setPendingDelete(null);
@@ -100,6 +107,7 @@ export default function App() {
       <TraineeDetailDialog
         key={selectedTrainee?.id ?? 'none'}
         trainee={selectedTrainee}
+        exercises={exercises}
         onClose={() => setSelectedTraineeId(null)}
         onDelete={requestRemoveTrainee}
         onSave={updateTrainee}
