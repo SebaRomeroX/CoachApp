@@ -1,0 +1,169 @@
+================================================================================
+COACHAPP — ROADMAP
+Body workout trainer ↔ student platform
+================================================================================
+Last updated: 2026-12-02
+
+
+--------------------------------------------------------------------------------
+1. PROJECT GUIDANCE
+--------------------------------------------------------------------------------
+
+Vision
+------
+A minimal platform where a trainer builds bodyweight workout routines and assigns
+them to students, and students log their sessions and progress. No noise, no
+gamification bloat, no dashboard circus.
+
+Roles
+-----
+- TRAINER : creates/edits routines, assigns them to students, reviews logs.
+- STUDENT : sees assigned routines, logs sessions (sets/reps/notes), tracks history.
+
+Core flow (v1)
+--------------
+1. Trainer signs up / logs in.
+2. Trainer creates a routine (list of exercises with target sets/reps).
+3. Trainer assigns routine to a student.
+4. Student logs in, sees assigned routine, records each session.
+5. Trainer sees student's session history.
+
+Principles
+----------
+- MINIMALISM FIRST : every screen earns its place. If it isn't used weekly, cut it.
+- MINIMUM DEPENDENCIES : prefer stdlib/node built-ins over packages. Justify each dep.
+- Boring tech : no state-management library, no CSS framework, no ORM magic.
+- Data model is the product : get schemas right before building UI.
+- Ship small : one vertical slice at a time, working end to end.
+
+Non-goals (v1)
+--------------
+- No payments, no chat, no video, no mobile app, no social feed, no AI coaching.
+
+
+--------------------------------------------------------------------------------
+2. STACK & STRUCTURE
+--------------------------------------------------------------------------------
+
+Stack (proposed, confirm in Decisions)
+--------------------------------------
+- M : MongoDB + Mongoose
+- E : Express
+- R : React (Vite dev server)
+- N : Node.js
+- Auth : JWT-style token, password hashing via node:crypto (scrypt)
+- Styling : plain CSS, one stylesheet, CSS variables for theme
+
+Proposed layout
+---------------
+  /server
+    /src
+      index.js          app bootstrap
+      db.js             mongo connection
+      /models           mongoose schemas
+      /routes           express routers
+      /middleware       auth, error handling, validation
+  /client
+    /src
+      main.jsx
+      App.jsx
+      /pages            Login, Dashboard, Routine, Session, Student
+      /components       small reusable pieces
+      api.js            thin fetch wrapper
+      styles.css        the only stylesheet
+  roadmap.txt
+  README.md             (later)
+
+
+--------------------------------------------------------------------------------
+3. DECISIONS
+--------------------------------------------------------------------------------
+Format: ID | date | status | decision | why
+
+D-001 | 2026-12-02 | ACCEPTED | Use MERN stack | Requested; familiar, one language.
+D-002 | 2026-12-02 | ACCEPTED | Minimal dependencies; justify each one | Keeps surface small,
+        easy to maintain, easy to hand over.
+D-003 | 2026-12-02 | ACCEPTED | Plain CSS, no framework | One stylesheet is enough at this size.
+D-004 | 2026-12-02 | PROPOSED | Password hashing + tokens with node:crypto (scrypt + HMAC)
+        instead of bcrypt/jsonwebtoken | Removes 2 deps, zero behaviour loss for v1.
+D-005 | 2026-12-02 | PROPOSED | No React Router; simple state-based view switching | One less dep;
+        revisit if URL needs to be shareable.
+D-006 | 2026-12-02 | OPEN     | "Body workout" = bodyweight exercises only, or any exercise
+        with optional weight? | Affects exercise schema (see To-Do).
+D-007 | 2026-12-02 | OPEN     | Single trainer account vs multi-trainer tenancy? | Affects models
+        from day one.
+
+Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
+
+
+--------------------------------------------------------------------------------
+4. DEV LOG
+--------------------------------------------------------------------------------
+Newest first. One entry per working session: date, what happened, what's next.
+
+2026-12-02
+- Project started. Empty repo.
+- Wrote this roadmap (guidance, decisions, dev log, to-do, future features).
+- Next: confirm open decisions D-006 / D-007, then scaffold server + client skeleton.
+
+
+--------------------------------------------------------------------------------
+5. TO-DO
+--------------------------------------------------------------------------------
+Legend: [ ] open  [~] in progress  [x] done  [!] blocked
+
+NOW
+- [ ] Confirm open decisions: D-004, D-005, D-006, D-007
+- [ ] git init + first commit (roadmap)
+- [ ] Scaffold /server: express app, health route, mongo connection
+- [ ] Scaffold /client: vite react app, single stylesheet, fetch wrapper
+
+NEXT (data model)
+- [ ] User model (role: trainer | student, name, email, passwordHash)
+- [ ] Exercise model (name, description, muscle group, isBodyweight)
+- [ ] Routine model (trainer, title, exercises[], notes)
+- [ ] Assignment model (routine, student, assignedAt, active)
+- [ ] SessionLog model (student, routine, date, entries[], notes)
+
+NEXT (features, vertical slices)
+- [ ] Auth: register + login + protected routes (server + client)
+- [ ] Trainer: create/edit routine, list routines
+- [ ] Trainer: assign routine to student
+- [ ] Student: view assigned routines
+- [ ] Student: log a session
+- [ ] Trainer: view student history
+
+LATER
+- [ ] README with setup instructions
+- [ ] Seed script with sample exercises
+- [ ] Basic validation + error messages on both sides
+- [ ] Minimal test pass (node:test for API, no test framework deps)
+
+
+--------------------------------------------------------------------------------
+6. POSSIBLE FUTURE FEATURES (parking lot, not committed)
+--------------------------------------------------------------------------------
+- Progress charts (reps/sessions over time) — plain SVG, no chart lib
+- Routine templates / duplication
+- Scheduled workout calendar
+- Student notes / trainer feedback per session
+- Exercise library with search
+- Export logs to CSV
+- Offline-first logging (localStorage queue)
+- Reminder emails (only if truly needed)
+- Multi-trainer orgs (depends on D-007)
+
+
+--------------------------------------------------------------------------------
+7. CONVENTIONS
+--------------------------------------------------------------------------------
+Commits      : imperative, scoped — "server: add user model", "client: login page"
+Branches     : main is always runnable; feature branches for anything > 1 commit
+API          : /api/<resource>, JSON only, errors as { error: "message" }
+Naming       : camelCase in JS, snake-free; models singular (User, Routine)
+Dep policy   : add a dependency only with a one-line reason in the commit body
+
+
+================================================================================
+END OF ROADMAP
+================================================================================
