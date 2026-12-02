@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useDialog } from '../lib/useDialog';
 
 interface Props {
   open: boolean;
@@ -9,9 +9,6 @@ interface Props {
   onCancel: () => void;
 }
 
-/**
- * Native <dialog> so focus trapping, Esc and the backdrop come for free.
- */
 export function ConfirmDialog({
   open,
   title,
@@ -20,15 +17,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+  const ref = useDialog(open);
 
   return (
     <dialog

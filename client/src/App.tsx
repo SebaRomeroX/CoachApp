@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { ExerciseForm } from './components/ExerciseForm';
 import { ExerciseList } from './components/ExerciseList';
+import { TraineeDetailDialog } from './components/TraineeDetailDialog';
 import { TraineeForm } from './components/TraineeForm';
 import { TraineeList } from './components/TraineeList';
 import { normalizeName } from './lib/normalize';
@@ -21,6 +22,9 @@ export default function App() {
   const [trainees, setTrainees] = usePersistentList<Trainee>(KEYS.trainees);
   const [exercises, setExercises] = usePersistentList<Exercise>(KEYS.exercises);
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
+  const [selectedTraineeId, setSelectedTraineeId] = useState<string | null>(null);
+
+  const selectedTrainee = trainees.find((trainee) => trainee.id === selectedTraineeId) ?? null;
 
   function addTrainee(draft: TraineeDraft) {
     const trainee: Trainee = { ...draft, id: createId(), createdAt: new Date().toISOString() };
@@ -35,14 +39,14 @@ export default function App() {
     setExercises((prev) => [exercise, ...prev]);
   }
 
-  function requestRemoveTrainee(id: string) {
-    const trainee = trainees.find((item) => item.id === id);
-    if (trainee) setPendingDelete({ kind: 'trainee', id, name: trainee.name });
-  }
-
   function requestRemoveExercise(id: string) {
     const exercise = exercises.find((item) => item.id === id);
     if (exercise) setPendingDelete({ kind: 'exercise', id, name: exercise.name });
+  }
+
+  function requestRemoveTrainee(trainee: Trainee) {
+    setSelectedTraineeId(null);
+    setPendingDelete({ kind: 'trainee', id: trainee.id, name: trainee.name });
   }
 
   function confirmDelete() {
@@ -68,7 +72,7 @@ export default function App() {
         <section className="panel" aria-labelledby="trainees-heading">
           <h2 id="trainees-heading">Trainees</h2>
           <TraineeForm onAdd={addTrainee} />
-          <TraineeList items={trainees} onRequestRemove={requestRemoveTrainee} />
+          <TraineeList items={trainees} onSelect={setSelectedTraineeId} />
         </section>
 
         <section className="panel" aria-labelledby="exercises-heading">
@@ -80,6 +84,12 @@ export default function App() {
           <ExerciseList items={exercises} onRequestRemove={requestRemoveExercise} />
         </section>
       </main>
+
+      <TraineeDetailDialog
+        trainee={selectedTrainee}
+        onClose={() => setSelectedTraineeId(null)}
+        onDelete={requestRemoveTrainee}
+      />
 
       <ConfirmDialog
         open={pendingDelete !== null}

@@ -207,6 +207,30 @@ button:hover {
   color: var(--muted);
 }
 
+.chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.chip {
+  padding: 0.28rem 0.7rem;
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+.chip:hover {
+  background: var(--line);
+  opacity: 1;
+}
+
 .dialog {
   width: min(22rem, calc(100% - 2rem));
   padding: 1.25rem;
@@ -241,6 +265,34 @@ button:hover {
   gap: 0.5rem;
 }
 
+.dialog-actions.split {
+  justify-content: space-between;
+}
+
+.details {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.details div {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.details dt {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.details dd {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
 .ghost {
   background: transparent;
   color: var(--fg);
@@ -250,4 +302,8 @@ button:hover {
 .danger {
   background: var(--danger);
   color: #fff;
+}
+
+.danger-text {
+  color: var(--danger);
 }
