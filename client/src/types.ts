@@ -5,6 +5,7 @@ export type Group = (typeof GROUPS)[number];
 export interface Trainee {
   id: string;
   name: string;
+  dni: string;
   email?: string;
   notes?: string;
   createdAt: string;

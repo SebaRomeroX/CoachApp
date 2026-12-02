@@ -110,6 +110,7 @@ Newest first. One entry per working session: date, what happened, what's next.
 2026-12-02 (later)
 - Client scaffolded: Vite + React + TypeScript in /client (TS per D-008).
 - Two forms (trainee, exercise), lists, per-row delete.
+- Trainee DNI added as a required field, shown in the list.
 - localStorage persistence behind a versioned envelope:
   coachapp.trainees, coachapp.exercises.
 - `npm run build` (tsc + vite) passes.

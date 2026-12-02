@@ -7,6 +7,7 @@ interface Props {
 
 export function TraineeForm({ onAdd }: Props) {
   const [name, setName] = useState('');
+  const [dni, setDni] = useState('');
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
 
@@ -14,18 +15,21 @@ export function TraineeForm({ onAdd }: Props) {
     event.preventDefault();
 
     const trimmedName = name.trim();
-    if (!trimmedName) return;
+    const trimmedDni = dni.trim();
+    if (!trimmedName || !trimmedDni) return;
 
     const trimmedEmail = email.trim();
     const trimmedNotes = notes.trim();
 
     onAdd({
       name: trimmedName,
+      dni: trimmedDni,
       ...(trimmedEmail ? { email: trimmedEmail } : {}),
       ...(trimmedNotes ? { notes: trimmedNotes } : {}),
     });
 
     setName('');
+    setDni('');
     setEmail('');
     setNotes('');
   }
@@ -37,6 +41,16 @@ export function TraineeForm({ onAdd }: Props) {
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}
+          autoComplete="off"
+          required
+        />
+      </label>
+
+      <label className="field">
+        <span>DNI</span>
+        <input
+          value={dni}
+          onChange={(event) => setDni(event.target.value)}
           autoComplete="off"
           required
         />

@@ -13,7 +13,7 @@ export function TraineeList({ items, onRemove }: Props) {
   return (
     <ul className="list">
       {items.map((trainee) => {
-        const meta = [trainee.email, trainee.notes].filter(Boolean).join(' · ');
+        const meta = [trainee.dni, trainee.email, trainee.notes].filter(Boolean).join(' · ');
 
         return (
           <li key={trainee.id}>
