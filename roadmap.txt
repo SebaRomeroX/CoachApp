@@ -116,6 +116,8 @@ Newest first. One entry per working session: date, what happened, what's next.
 - Trainee list restored to rows in its own panel, separate from the form; clicking a
   row opens the detail modal (DNI, email, notes, added) with Delete inside it.
   Shared useDialog hook backs all modals.
+- Trainee detail modal can edit in place (name, DNI, email, notes); Save writes
+  back to the list, Esc cancels the edit before closing the modal.
 - localStorage persistence behind a versioned envelope:
   coachapp.trainees, coachapp.exercises.
 - `npm run build` (tsc + vite) passes.

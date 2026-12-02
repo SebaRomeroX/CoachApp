@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from 'react';
 import { useDialog } from '../lib/useDialog';
 import type { Trainee } from '../types';
 
@@ -5,10 +6,45 @@ interface Props {
   trainee: Trainee | null;
   onClose: () => void;
   onDelete: (trainee: Trainee) => void;
+  onSave: (trainee: Trainee) => void;
 }
 
-export function TraineeDetailDialog({ trainee, onClose, onDelete }: Props) {
+export function TraineeDetailDialog({ trainee, onClose, onDelete, onSave }: Props) {
   const ref = useDialog(trainee !== null);
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(trainee?.name ?? '');
+  const [dni, setDni] = useState(trainee?.dni ?? '');
+  const [email, setEmail] = useState(trainee?.email ?? '');
+  const [notes, setNotes] = useState(trainee?.notes ?? '');
+
+  function cancelEdit() {
+    setName(trainee?.name ?? '');
+    setDni(trainee?.dni ?? '');
+    setEmail(trainee?.email ?? '');
+    setNotes(trainee?.notes ?? '');
+    setEditing(false);
+  }
+
+  function handleSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!trainee) return;
+
+    const trimmedName = name.trim();
+    const trimmedDni = dni.trim();
+    if (!trimmedName || !trimmedDni) return;
+
+    const trimmedEmail = email.trim();
+    const trimmedNotes = notes.trim();
+
+    const updated: Trainee = { ...trainee, name: trimmedName, dni: trimmedDni };
+    if (trimmedEmail) updated.email = trimmedEmail;
+    else delete updated.email;
+    if (trimmedNotes) updated.notes = trimmedNotes;
+    else delete updated.notes;
+
+    onSave(updated);
+    setEditing(false);
+  }
 
   return (
     <dialog
@@ -17,48 +53,115 @@ export function TraineeDetailDialog({ trainee, onClose, onDelete }: Props) {
       aria-labelledby="trainee-title"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        if (editing) cancelEdit();
+        else onClose();
       }}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
     >
-      {trainee && (
-        <>
-          <h2 id="trainee-title" className="dialog-title">
-            {trainee.name}
-          </h2>
+      {trainee &&
+        (editing ? (
+          <form className="form" onSubmit={handleSave}>
+            <h2 id="trainee-title" className="dialog-title">
+              Edit trainee
+            </h2>
 
-          <dl className="details">
-            <div>
-              <dt>DNI</dt>
-              <dd>{trainee.dni || '—'}</dd>
-            </div>
-            <div>
-              <dt>Email</dt>
-              <dd>{trainee.email || '—'}</dd>
-            </div>
-            <div>
-              <dt>Notes</dt>
-              <dd>{trainee.notes || '—'}</dd>
-            </div>
-            <div>
-              <dt>Added</dt>
-              <dd>{new Date(trainee.createdAt).toLocaleDateString()}</dd>
-            </div>
-          </dl>
+            <label className="field">
+              <span>Name</span>
+              <input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                autoComplete="off"
+                required
+              />
+            </label>
 
-          <div className="dialog-actions split">
-            <button type="button" className="ghost danger-text" onClick={() => onDelete(trainee)}>
-              Delete
-            </button>
-            <button type="button" onClick={onClose}>
-              Close
-            </button>
-          </div>
-        </>
-      )}
+            <label className="field">
+              <span>DNI</span>
+              <input
+                value={dni}
+                onChange={(event) => setDni(event.target.value)}
+                autoComplete="off"
+                required
+              />
+            </label>
+
+            <label className="field">
+              <span>
+                Email <em>optional</em>
+              </span>
+              <input
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="off"
+              />
+            </label>
+
+            <label className="field">
+              <span>
+                Notes <em>optional</em>
+              </span>
+              <input
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                autoComplete="off"
+              />
+            </label>
+
+            <div className="dialog-actions split">
+              <button type="button" className="ghost" onClick={cancelEdit}>
+                Cancel
+              </button>
+              <button type="submit">Save</button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <h2 id="trainee-title" className="dialog-title">
+              {trainee.name}
+            </h2>
+
+            <dl className="details">
+              <div>
+                <dt>DNI</dt>
+                <dd>{trainee.dni || '—'}</dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd>{trainee.email || '—'}</dd>
+              </div>
+              <div>
+                <dt>Notes</dt>
+                <dd>{trainee.notes || '—'}</dd>
+              </div>
+              <div>
+                <dt>Added</dt>
+                <dd>{new Date(trainee.createdAt).toLocaleDateString()}</dd>
+              </div>
+            </dl>
+
+            <div className="dialog-actions split">
+              <button
+                type="button"
+                className="ghost danger-text"
+                onClick={() => onDelete(trainee)}
+              >
+                Delete
+              </button>
+              <div className="dialog-actions">
+                <button type="button" className="ghost" onClick={() => setEditing(true)}>
+                  Edit
+                </button>
+                <button type="button" onClick={onClose}>
+                  Close
+                </button>
+              </div>
+            </div>
+          </>
+        ))}
     </dialog>
   );
 }

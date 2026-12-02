@@ -49,6 +49,10 @@ export default function App() {
     setPendingDelete({ kind: 'trainee', id: trainee.id, name: trainee.name });
   }
 
+  function updateTrainee(updated: Trainee) {
+    setTrainees((prev) => prev.map((trainee) => (trainee.id === updated.id ? updated : trainee)));
+  }
+
   function confirmDelete() {
     if (!pendingDelete) return;
 
@@ -94,9 +98,11 @@ export default function App() {
       </main>
 
       <TraineeDetailDialog
+        key={selectedTrainee?.id ?? 'none'}
         trainee={selectedTrainee}
         onClose={() => setSelectedTraineeId(null)}
         onDelete={requestRemoveTrainee}
+        onSave={updateTrainee}
       />
 
       <ConfirmDialog
