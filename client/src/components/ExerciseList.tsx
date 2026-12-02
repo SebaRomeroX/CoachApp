@@ -2,10 +2,10 @@ import type { Exercise } from '../types';
 
 interface Props {
   items: Exercise[];
-  onRemove: (id: string) => void;
+  onRequestRemove: (id: string) => void;
 }
 
-export function ExerciseList({ items, onRemove }: Props) {
+export function ExerciseList({ items, onRequestRemove }: Props) {
   if (items.length === 0) {
     return <p className="empty">No exercises yet.</p>;
   }
@@ -24,7 +24,7 @@ export function ExerciseList({ items, onRemove }: Props) {
             <button
               type="button"
               className="remove"
-              onClick={() => onRemove(exercise.id)}
+              onClick={() => onRequestRemove(exercise.id)}
               aria-label={`Remove ${exercise.name}`}
               title="Remove"
             >

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { ExerciseForm } from './components/ExerciseForm';
 import { ExerciseList } from './components/ExerciseList';
 import { TraineeForm } from './components/TraineeForm';
@@ -11,17 +13,18 @@ function createId(): string {
   return crypto.randomUUID();
 }
 
+type PendingDelete =
+  | { kind: 'trainee'; id: string; name: string }
+  | { kind: 'exercise'; id: string; name: string };
+
 export default function App() {
   const [trainees, setTrainees] = usePersistentList<Trainee>(KEYS.trainees);
   const [exercises, setExercises] = usePersistentList<Exercise>(KEYS.exercises);
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
 
   function addTrainee(draft: TraineeDraft) {
     const trainee: Trainee = { ...draft, id: createId(), createdAt: new Date().toISOString() };
     setTrainees((prev) => [trainee, ...prev]);
-  }
-
-  function removeTrainee(id: string) {
-    setTrainees((prev) => prev.filter((trainee) => trainee.id !== id));
   }
 
   function addExercise(draft: ExerciseDraft) {
@@ -32,8 +35,26 @@ export default function App() {
     setExercises((prev) => [exercise, ...prev]);
   }
 
-  function removeExercise(id: string) {
-    setExercises((prev) => prev.filter((exercise) => exercise.id !== id));
+  function requestRemoveTrainee(id: string) {
+    const trainee = trainees.find((item) => item.id === id);
+    if (trainee) setPendingDelete({ kind: 'trainee', id, name: trainee.name });
+  }
+
+  function requestRemoveExercise(id: string) {
+    const exercise = exercises.find((item) => item.id === id);
+    if (exercise) setPendingDelete({ kind: 'exercise', id, name: exercise.name });
+  }
+
+  function confirmDelete() {
+    if (!pendingDelete) return;
+
+    if (pendingDelete.kind === 'trainee') {
+      setTrainees((prev) => prev.filter((item) => item.id !== pendingDelete.id));
+    } else {
+      setExercises((prev) => prev.filter((item) => item.id !== pendingDelete.id));
+    }
+
+    setPendingDelete(null);
   }
 
   return (
@@ -47,15 +68,26 @@ export default function App() {
         <section className="panel" aria-labelledby="trainees-heading">
           <h2 id="trainees-heading">Trainees</h2>
           <TraineeForm onAdd={addTrainee} />
-          <TraineeList items={trainees} onRemove={removeTrainee} />
+          <TraineeList items={trainees} onRequestRemove={requestRemoveTrainee} />
         </section>
 
         <section className="panel" aria-labelledby="exercises-heading">
           <h2 id="exercises-heading">Exercises</h2>
-          <ExerciseForm onAdd={addExercise} takenNames={exercises.map((exercise) => exercise.name)} />
-          <ExerciseList items={exercises} onRemove={removeExercise} />
+          <ExerciseForm
+            onAdd={addExercise}
+            takenNames={exercises.map((exercise) => exercise.name)}
+          />
+          <ExerciseList items={exercises} onRequestRemove={requestRemoveExercise} />
         </section>
       </main>
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title="Are you sure?"
+        message={pendingDelete ? `Delete "${pendingDelete.name}"? This can't be undone.` : ''}
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDelete(null)}
+      />
     </>
   );
 }

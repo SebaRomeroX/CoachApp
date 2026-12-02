@@ -112,6 +112,7 @@ Newest first. One entry per working session: date, what happened, what's next.
 - Two forms (trainee, exercise), lists, per-row delete.
 - Trainee DNI added as a required field, shown in the list.
 - Exercise names are unique: trimmed, whitespace-collapsed, case-insensitive.
+- Deletes go through a native <dialog> confirmation (Esc / backdrop cancels).
 - localStorage persistence behind a versioned envelope:
   coachapp.trainees, coachapp.exercises.
 - `npm run build` (tsc + vite) passes.

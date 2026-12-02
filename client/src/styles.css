@@ -206,3 +206,48 @@ button:hover {
   font-size: 0.85rem;
   color: var(--muted);
 }
+
+.dialog {
+  width: min(22rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialog-title {
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.dialog-message {
+  margin: 0.4rem 0 1.25rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.ghost {
+  background: transparent;
+  color: var(--fg);
+  border-color: var(--line);
+}
+
+.danger {
+  background: var(--danger);
+  color: #fff;
+}
