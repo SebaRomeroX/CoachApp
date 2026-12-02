@@ -49,7 +49,7 @@ Stack (proposed, confirm in Decisions)
 --------------------------------------
 - M : MongoDB + Mongoose
 - E : Express
-- R : React (Vite dev server)
+- R : React + TypeScript (Vite dev server)
 - N : Node.js
 - Auth : JWT-style token, password hashing via node:crypto (scrypt)
 - Styling : plain CSS, one stylesheet, CSS variables for theme
@@ -64,12 +64,16 @@ Proposed layout
       /routes           express routers
       /middleware       auth, error handling, validation
   /client
+    index.html
+    vite.config.ts
     /src
-      main.jsx
-      App.jsx
-      /pages            Login, Dashboard, Routine, Session, Student
-      /components       small reusable pieces
-      api.js            thin fetch wrapper
+      main.tsx
+      App.tsx
+      types.ts          shared client types
+      /lib              storage.ts, usePersistentList.ts
+      /components       TraineeForm, ExerciseForm, TraineeList, ExerciseList
+      /pages            (later) Login, Dashboard, Routine, Session, Student
+      api.ts            (later) thin fetch wrapper
       styles.css        the only stylesheet
   roadmap.txt
   README.md             (later)
@@ -86,12 +90,14 @@ D-002 | 2026-12-02 | ACCEPTED | Minimal dependencies; justify each one | Keeps s
 D-003 | 2026-12-02 | ACCEPTED | Plain CSS, no framework | One stylesheet is enough at this size.
 D-004 | 2026-12-02 | PROPOSED | Password hashing + tokens with node:crypto (scrypt + HMAC)
         instead of bcrypt/jsonwebtoken | Removes 2 deps, zero behaviour loss for v1.
-D-005 | 2026-12-02 | PROPOSED | No React Router; simple state-based view switching | One less dep;
+D-005 | 2026-12-02 | ACCEPTED | No React Router; simple state-based view switching | One less dep;
         revisit if URL needs to be shareable.
 D-006 | 2026-12-02 | OPEN     | "Body workout" = bodyweight exercises only, or any exercise
         with optional weight? | Affects exercise schema (see To-Do).
 D-007 | 2026-12-02 | OPEN     | Single trainer account vs multi-trainer tenancy? | Affects models
         from day one.
+D-008 | 2026-12-02 | ACCEPTED | TypeScript on the client | Types on models and log payloads
+        pay for themselves; build-time only, no runtime dependency added.
 
 Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 
@@ -100,6 +106,14 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 4. DEV LOG
 --------------------------------------------------------------------------------
 Newest first. One entry per working session: date, what happened, what's next.
+
+2026-12-02 (later)
+- Client scaffolded: Vite + React + TypeScript in /client (TS per D-008).
+- Two forms (trainee, exercise), lists, per-row delete.
+- localStorage persistence behind a versioned envelope:
+  coachapp.trainees, coachapp.exercises.
+- `npm run build` (tsc + vite) passes.
+- Next: settle D-006 / D-007, then model + API work on /server.
 
 2026-12-02
 - Project started. Empty repo.
@@ -113,10 +127,13 @@ Newest first. One entry per working session: date, what happened, what's next.
 Legend: [ ] open  [~] in progress  [x] done  [!] blocked
 
 NOW
-- [ ] Confirm open decisions: D-004, D-005, D-006, D-007
-- [ ] git init + first commit (roadmap)
+- [ ] Confirm open decisions: D-004, D-006, D-007 (D-005 resolved)
+- [x] git init + first commit (roadmap)
 - [ ] Scaffold /server: express app, health route, mongo connection
-- [ ] Scaffold /client: vite react app, single stylesheet, fetch wrapper
+- [x] Scaffold /client: Vite + React + TS, single stylesheet
+- [x] Client: trainee + exercise forms, lists, per-row delete
+- [x] Client: localStorage persistence (versioned envelope)
+- [ ] Client: swap localStorage for API once /server exists
 
 NEXT (data model)
 - [ ] User model (role: trainer | student, name, email, passwordHash)
