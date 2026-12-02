@@ -123,6 +123,16 @@ button {
   outline-offset: 1px;
 }
 
+.field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.error {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--danger);
+}
+
 button {
   padding: 0.5rem 0.9rem;
   background: var(--accent);

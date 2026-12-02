@@ -1,20 +1,28 @@
 import { useState, type FormEvent } from 'react';
+import { normalizeName } from '../lib/normalize';
 import { GROUPS, type ExerciseDraft, type Group } from '../types';
 
 interface Props {
   onAdd: (draft: ExerciseDraft) => void;
+  takenNames: string[];
 }
 
-export function ExerciseForm({ onAdd }: Props) {
+export function ExerciseForm({ onAdd, takenNames }: Props) {
   const [name, setName] = useState('');
   const [group, setGroup] = useState<Group | ''>('');
   const [description, setDescription] = useState('');
+  const [error, setError] = useState('');
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const trimmedName = name.trim();
     if (!trimmedName) return;
+
+    if (takenNames.some((taken) => normalizeName(taken) === normalizeName(trimmedName))) {
+      setError('An exercise with that name already exists.');
+      return;
+    }
 
     const trimmedDescription = description.trim();
 
@@ -27,6 +35,7 @@ export function ExerciseForm({ onAdd }: Props) {
     setName('');
     setGroup('');
     setDescription('');
+    setError('');
   }
 
   return (
@@ -35,11 +44,21 @@ export function ExerciseForm({ onAdd }: Props) {
         <span>Name</span>
         <input
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            setName(event.target.value);
+            if (error) setError('');
+          }}
           autoComplete="off"
+          aria-invalid={error ? true : undefined}
           required
         />
       </label>
+
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
 
       <label className="field">
         <span>

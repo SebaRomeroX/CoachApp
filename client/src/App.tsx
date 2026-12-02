@@ -2,6 +2,7 @@ import { ExerciseForm } from './components/ExerciseForm';
 import { ExerciseList } from './components/ExerciseList';
 import { TraineeForm } from './components/TraineeForm';
 import { TraineeList } from './components/TraineeList';
+import { normalizeName } from './lib/normalize';
 import { KEYS } from './lib/storage';
 import { usePersistentList } from './lib/usePersistentList';
 import type { Exercise, ExerciseDraft, Trainee, TraineeDraft } from './types';
@@ -24,6 +25,9 @@ export default function App() {
   }
 
   function addExercise(draft: ExerciseDraft) {
+    const name = normalizeName(draft.name);
+    if (exercises.some((exercise) => normalizeName(exercise.name) === name)) return;
+
     const exercise: Exercise = { ...draft, id: createId(), createdAt: new Date().toISOString() };
     setExercises((prev) => [exercise, ...prev]);
   }
@@ -48,7 +52,7 @@ export default function App() {
 
         <section className="panel" aria-labelledby="exercises-heading">
           <h2 id="exercises-heading">Exercises</h2>
-          <ExerciseForm onAdd={addExercise} />
+          <ExerciseForm onAdd={addExercise} takenNames={exercises.map((exercise) => exercise.name)} />
           <ExerciseList items={exercises} onRemove={removeExercise} />
         </section>
       </main>
