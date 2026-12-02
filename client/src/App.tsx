@@ -6,6 +6,7 @@ import { TraineeDetailDialog } from './components/TraineeDetailDialog';
 import { TraineeForm } from './components/TraineeForm';
 import { TraineeList } from './components/TraineeList';
 import { normalizeName } from './lib/normalize';
+import { migrateTrainee } from './lib/migrate';
 import { KEYS } from './lib/storage';
 import { usePersistentList } from './lib/usePersistentList';
 import type { Exercise, ExerciseDraft, Trainee, TraineeDraft } from './types';
@@ -19,7 +20,7 @@ type PendingDelete =
   | { kind: 'exercise'; id: string; name: string };
 
 export default function App() {
-  const [trainees, setTrainees] = usePersistentList<Trainee>(KEYS.trainees);
+  const [trainees, setTrainees] = usePersistentList<Trainee>(KEYS.trainees, migrateTrainee);
   const [exercises, setExercises] = usePersistentList<Exercise>(KEYS.exercises);
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const [selectedTraineeId, setSelectedTraineeId] = useState<string | null>(null);
@@ -62,8 +63,11 @@ export default function App() {
       setExercises((prev) => prev.filter((item) => item.id !== pendingDelete.id));
       setTrainees((prev) =>
         prev.map((trainee) =>
-          trainee.routine?.includes(pendingDelete.id)
-            ? { ...trainee, routine: trainee.routine.filter((id) => id !== pendingDelete.id) }
+          trainee.routine?.some((item) => item.exerciseId === pendingDelete.id)
+            ? {
+                ...trainee,
+                routine: trainee.routine.filter((item) => item.exerciseId !== pendingDelete.id),
+              }
             : trainee,
         ),
       );

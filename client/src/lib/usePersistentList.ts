@@ -4,8 +4,11 @@ import { load, save } from './storage';
 /**
  * A list backed by localStorage. Hydrates on first render, writes on change.
  */
-export function usePersistentList<T>(key: string) {
-  const [items, setItems] = useState<T[]>(() => load<T>(key));
+export function usePersistentList<T>(key: string, migrate?: (item: unknown) => T) {
+  const [items, setItems] = useState<T[]>(() => {
+    const stored = load<unknown>(key);
+    return migrate ? stored.map(migrate) : (stored as T[]);
+  });
 
   useEffect(() => {
     save(key, items);

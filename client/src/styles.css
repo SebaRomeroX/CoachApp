@@ -233,7 +233,7 @@ button:hover {
 }
 
 .dialog {
-  width: min(22rem, calc(100% - 2rem));
+  width: min(26rem, calc(100% - 2rem));
   padding: 1.25rem;
   background: var(--surface);
   color: var(--fg);
@@ -344,13 +344,14 @@ button:hover {
   color: var(--muted);
 }
 
-.routine-add {
-  display: flex;
+.routine-form {
+  display: grid;
   gap: 0.4rem;
 }
 
-.routine-add select {
-  flex: 1;
+.routine-form select,
+.routine-form input {
+  width: 100%;
   min-width: 0;
   padding: 0.4rem 0.5rem;
   background: var(--bg);
@@ -360,9 +361,57 @@ button:hover {
   font-size: 0.82rem;
 }
 
-.routine-add button {
+.routine-form select:disabled {
+  opacity: 0.6;
+}
+
+.routine-params {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.routine-params > select {
+  flex: 0 0 5rem;
+}
+
+.param {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.routine-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.routine-actions button {
   padding: 0.4rem 0.7rem;
   font-size: 0.82rem;
+}
+
+.link {
+  flex: none;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-decoration: underline;
+}
+
+.link:hover {
+  color: var(--fg);
+  opacity: 1;
+}
+
+.routine-list .row-main {
+  flex: 1;
 }
 
 button:disabled {

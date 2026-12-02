@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useDialog } from '../lib/useDialog';
-import type { Exercise, Trainee } from '../types';
+import type { Exercise, RoutineItem, Trainee } from '../types';
 import { RoutineSection } from './RoutineSection';
 
 interface Props {
@@ -48,13 +48,24 @@ export function TraineeDetailDialog({ trainee, exercises, onClose, onDelete, onS
     setEditing(false);
   }
 
-  function addToRoutine(exerciseId: string) {
+  function addToRoutine(item: RoutineItem) {
     if (!trainee) return;
 
     const routine = trainee.routine ?? [];
-    if (routine.includes(exerciseId)) return;
+    if (routine.some((existing) => existing.exerciseId === item.exerciseId)) return;
 
-    onSave({ ...trainee, routine: [...routine, exerciseId] });
+    onSave({ ...trainee, routine: [...routine, item] });
+  }
+
+  function updateRoutineItem(exerciseId: string, item: RoutineItem) {
+    if (!trainee) return;
+
+    onSave({
+      ...trainee,
+      routine: (trainee.routine ?? []).map((existing) =>
+        existing.exerciseId === exerciseId ? item : existing,
+      ),
+    });
   }
 
   function removeFromRoutine(exerciseId: string) {
@@ -62,7 +73,7 @@ export function TraineeDetailDialog({ trainee, exercises, onClose, onDelete, onS
 
     onSave({
       ...trainee,
-      routine: (trainee.routine ?? []).filter((id) => id !== exerciseId),
+      routine: (trainee.routine ?? []).filter((item) => item.exerciseId !== exerciseId),
     });
   }
 
@@ -165,8 +176,9 @@ export function TraineeDetailDialog({ trainee, exercises, onClose, onDelete, onS
 
             <RoutineSection
               exercises={exercises}
-              routineIds={trainee.routine ?? []}
+              routine={trainee.routine ?? []}
               onAdd={addToRoutine}
+              onUpdate={updateRoutineItem}
               onRemove={removeFromRoutine}
             />
 
