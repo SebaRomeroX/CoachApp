@@ -135,6 +135,8 @@ Newest first. One entry per working session: date, what happened, what's next.
   "Added" keeps its label.
 - Trainee modal sections (data / routine / actions) separated by gaps and hairlines; the
   routine add form is collapsed behind an "Add exercise" button.
+- Exercises are managed in a "Manage exercises" dialog: add form, inline edit, delete.
+  The Exercises panel list is read-only.
 - localStorage persistence behind a versioned envelope:
   coachapp.trainees, coachapp.exercises.
 - `npm run build` (tsc + vite) passes.

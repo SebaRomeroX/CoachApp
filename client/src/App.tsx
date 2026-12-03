@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { Dialog } from './components/Dialog';
-import { ExerciseForm } from './components/ExerciseForm';
 import { ExerciseList } from './components/ExerciseList';
+import { ManageExercisesDialog } from './components/ManageExercisesDialog';
 import { TraineeDetailDialog } from './components/TraineeDetailDialog';
 import { TraineeForm } from './components/TraineeForm';
 import { TraineeList } from './components/TraineeList';
@@ -25,7 +25,8 @@ export default function App() {
   const [exercises, setExercises] = usePersistentList<Exercise>(KEYS.exercises);
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const [selectedTraineeId, setSelectedTraineeId] = useState<string | null>(null);
-  const [formOpen, setFormOpen] = useState<'trainee' | 'exercise' | null>(null);
+  const [formOpen, setFormOpen] = useState<'trainee' | null>(null);
+  const [manageOpen, setManageOpen] = useState(false);
 
   const selectedTrainee = trainees.find((trainee) => trainee.id === selectedTraineeId) ?? null;
 
@@ -62,8 +63,8 @@ export default function App() {
     setFormOpen(null);
   }
 
-  function handleAddExercise(draft: ExerciseDraft) {
-    if (addExercise(draft)) setFormOpen(null);
+  function updateExercise(updated: Exercise) {
+    setExercises((prev) => prev.map((exercise) => (exercise.id === updated.id ? updated : exercise)));
   }
 
   function confirmDelete() {
@@ -109,11 +110,11 @@ export default function App() {
         <section className="panel" aria-labelledby="exercises-heading">
           <div className="panel-head">
             <h2 id="exercises-heading">Exercises</h2>
-            <button type="button" className="ghost small" onClick={() => setFormOpen('exercise')}>
-              New exercise
+            <button type="button" className="ghost small" onClick={() => setManageOpen(true)}>
+              Manage
             </button>
           </div>
-          <ExerciseList items={exercises} onRequestRemove={requestRemoveExercise} />
+          <ExerciseList items={exercises} />
         </section>
       </main>
 
@@ -125,17 +126,14 @@ export default function App() {
         <TraineeForm onAdd={handleAddTrainee} onCancel={() => setFormOpen(null)} />
       </Dialog>
 
-      <Dialog
-        open={formOpen === 'exercise'}
-        title="New exercise"
-        onClose={() => setFormOpen(null)}
-      >
-        <ExerciseForm
-          onAdd={handleAddExercise}
-          onCancel={() => setFormOpen(null)}
-          takenNames={exercises.map((exercise) => exercise.name)}
-        />
-      </Dialog>
+      <ManageExercisesDialog
+        open={manageOpen}
+        exercises={exercises}
+        onAdd={addExercise}
+        onUpdate={updateExercise}
+        onDelete={(exercise) => requestRemoveExercise(exercise.id)}
+        onClose={() => setManageOpen(false)}
+      />
 
       <TraineeDetailDialog
         key={selectedTrainee?.id ?? 'none'}

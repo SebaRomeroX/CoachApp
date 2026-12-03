@@ -4,7 +4,7 @@ import { GROUPS, type ExerciseDraft, type Group } from '../types';
 
 interface Props {
   onAdd: (draft: ExerciseDraft) => void;
-  onCancel: () => void;
+  onCancel?: () => void;
   takenNames: string[];
 }
 
@@ -86,10 +86,12 @@ export function ExerciseForm({ onAdd, onCancel, takenNames }: Props) {
         />
       </label>
 
-      <div className="dialog-actions split">
-        <button type="button" className="ghost" onClick={onCancel}>
-          Cancel
-        </button>
+      <div className={onCancel ? 'dialog-actions split' : 'dialog-actions'}>
+        {onCancel && (
+          <button type="button" className="ghost" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
         <button type="submit">Add exercise</button>
       </div>
     </form>
