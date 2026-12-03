@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { normalizeDni, normalizeName } from '../src/lib/normalize.js';
+import {
+  parseExerciseCreate,
+  parseExercisePatch,
+  parseRoutineItem,
+  parseRoutineParams,
+  parseTraineeCreate,
+  parseTraineePatch,
+} from '../src/lib/validate.js';
+
+function rejects(fn, status = 400) {
+  assert.throws(fn, (error) => error.status === status);
+}
+
+test('normalizeName trims, collapses spaces and lowercases', () => {
+  assert.equal(normalizeName('  Push   Up '), 'push up');
+});
+
+test('normalizeDni trims and uppercases', () => {
+  assert.equal(normalizeDni(' ab 12 '), 'AB 12');
+});
+
+test('exercise create fills defaults', () => {
+  assert.deepEqual(parseExerciseCreate({ name: '  Squats ' }), {
+    name: 'Squats',
+    group: null,
+    description: null,
+    metric: 'reps',
+  });
+});
+
+test('exercise create accepts group, description and metric', () => {
+  assert.deepEqual(
+    parseExerciseCreate({
+      name: 'Plank',
+      group: 'core',
+      description: 'Hold',
+      metric: 'time',
+    }),
+    { name: 'Plank', group: 'core', description: 'Hold', metric: 'time' },
+  );
+});
+
+test('exercise create rejects bad input', () => {
+  rejects(() => parseExerciseCreate({ name: '   ' }));
+  rejects(() => parseExerciseCreate({ name: 'x'.repeat(81) }));
+  rejects(() => parseExerciseCreate({ name: 'Squat', group: 'arms' }));
+  rejects(() => parseExerciseCreate({ name: 'Squat', metric: 'distance' }));
+  rejects(() => parseExerciseCreate({ name: 'Squat', extra: true }));
+  rejects(() => parseExerciseCreate(null));
+});
+
+test('exercise patch keeps only provided fields and null clears', () => {
+  assert.deepEqual(parseExercisePatch({ group: null }), { group: null });
+  assert.deepEqual(parseExercisePatch({ name: ' Dip ' }), { name: 'Dip' });
+  rejects(() => parseExercisePatch({}));
+});
+
+test('trainee create trims and defaults optionals', () => {
+  assert.deepEqual(parseTraineeCreate({ name: 'Ada', dni: ' 123 ' }), {
+    name: 'Ada',
+    dni: '123',
+    email: null,
+    notes: null,
+  });
+});
+
+test('trainee create validates email and text limits', () => {
+  rejects(() => parseTraineeCreate({ name: 'Ada', dni: '1', email: 'nope' }));
+  rejects(() => parseTraineeCreate({ name: 'Ada', dni: '1', notes: 'x'.repeat(501) }));
+  rejects(() => parseTraineeCreate({ name: 'Ada', dni: '1', routine: [] }));
+});
+
+test('trainee patch accepts null to clear optionals', () => {
+  assert.deepEqual(parseTraineePatch({ email: null, notes: null }), {
+    email: null,
+    notes: null,
+  });
+  rejects(() => parseTraineePatch({}));
+});
+
+test('routine time params validate', () => {
+  assert.deepEqual(parseRoutineParams({ mode: 'time', minutes: 40 }), {
+    mode: 'time',
+    minutes: 40,
+  });
+  rejects(() => parseRoutineParams({ mode: 'time', minutes: 0 }));
+  rejects(() => parseRoutineParams({ mode: 'time', minutes: 601 }));
+  rejects(() => parseRoutineParams({ mode: 'time', minutes: 10, reps: 5 }));
+});
+
+test('routine reps params validate and weight is optional', () => {
+  assert.deepEqual(parseRoutineParams({ mode: 'reps', reps: 6, sets: 3 }), {
+    mode: 'reps',
+    reps: 6,
+    sets: 3,
+  });
+  assert.deepEqual(parseRoutineParams({ mode: 'reps', reps: 6, sets: 3, weightKg: 60 }), {
+    mode: 'reps',
+    reps: 6,
+    sets: 3,
+    weightKg: 60,
+  });
+  rejects(() => parseRoutineParams({ mode: 'reps', reps: 6 }));
+  rejects(() => parseRoutineParams({ mode: 'reps', reps: 6, sets: 3, weightKg: 501 }));
+  rejects(() => parseRoutineParams({ mode: 'reps', reps: 6, sets: 3, minutes: 10 }));
+});
+
+test('routine item requires exerciseId and delegates params', () => {
+  assert.deepEqual(parseRoutineItem({ exerciseId: 'abc', mode: 'time', minutes: 40 }), {
+    exerciseId: 'abc',
+    mode: 'time',
+    minutes: 40,
+  });
+  rejects(() => parseRoutineItem({ mode: 'time', minutes: 40 }));
+  rejects(() => parseRoutineItem({ exerciseId: '  ', mode: 'time', minutes: 40 }));
+});
