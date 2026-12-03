@@ -2,6 +2,7 @@
 COACHAPP — ROADMAP
 Body workout trainer ↔ student platform
 ================================================================================
+Version: v0.1.0 (frontend iteration 1, tagged 2026-12-02)
 Last updated: 2026-12-02
 
 
@@ -54,30 +55,90 @@ Stack (proposed, confirm in Decisions)
 - Auth : JWT-style token, password hashing via node:crypto (scrypt)
 - Styling : plain CSS, one stylesheet, CSS variables for theme
 
-Proposed layout
----------------
+Proposed layout (v0.2.0)
+------------------------
   /server
+    package.json          express, mongoose only
+    .env.example
+    compose.yml           mongo:7 for local dev
     /src
-      index.js          app bootstrap
-      db.js             mongo connection
-      /models           mongoose schemas
-      /routes           express routers
-      /middleware       auth, error handling, validation
+      index.js            bootstrap, json limit, static client in prod
+      db.js               mongo connection
+      seed.js             creates the single coach from env
+      auth.js             scrypt hash/verify, HMAC token, cookie helpers
+      /middleware         requireAuth, errors
+      /models             User, Exercise, Trainee
+      /routes             auth, exercises, trainees, import
+      /lib                normalize, validate
   /client
     index.html
-    vite.config.ts
+    vite.config.ts        /api proxy to :3001
     /src
       main.tsx
-      App.tsx
-      types.ts          shared client types
-      /lib              storage.ts, usePersistentList.ts
-      /components       forms, lists, Dialog, ConfirmDialog, TraineeDetailDialog,
-                        RoutineSection
-      /pages            (later) Login, Dashboard, Routine, Session, Student
-      api.ts            (later) thin fetch wrapper
-      styles.css        the only stylesheet
+      App.tsx             auth gate: LoginScreen | Workspace
+      api.ts              typed fetch wrapper (ApiError)
+      types.ts            shared client types
+      /pages              LoginScreen, Workspace
+      /lib                storage.ts (import only), useCollection.ts, useDialog.ts
+      /components         forms, lists, Dialog, ConfirmDialog, TraineeDetailDialog,
+                          RoutineSection, ManageExercisesDialog
+      styles.css          the only stylesheet
   roadmap.txt
   README.md             (later)
+
+
+2.1 BACKEND PLAN (v0.2.0)
+-------------------------
+Single trainer, coach-only. No trainerId, no registration, no student accounts.
+
+Models
+- User     { email unique, passwordHash } — one document, seeded.
+- Exercise { _id uuid, name, nameKey unique, group?, description?, metric, timestamps }
+- Trainee  { _id uuid, name, dni, dniKey unique, email?, notes?,
+             routine: [{ exerciseId, mode, minutes? | reps?, sets?, weightKg? }], timestamps }
+
+Rules enforced server-side: name 1-80; description/notes <= 500; group enum; routine
+mode-specific numbers (minutes 1-600, reps 1-100, sets 1-50, weight 0-500, weight only
+in reps mode); no duplicate exerciseId in a routine; exerciseId must exist; unknown
+fields rejected. PATCH accepts null to clear optionals. JSON exposes id, hides keys.
+
+API
+  POST   /api/auth/login          sets httpOnly SameSite=Lax cookie
+  POST   /api/auth/logout
+  GET    /api/auth/me
+  GET    /api/exercises           createdAt desc
+  POST   /api/exercises           409 on duplicate name
+  PATCH  /api/exercises/:id
+  DELETE /api/exercises/:id       prunes routine items
+  GET    /api/trainees
+  POST   /api/trainees            409 on duplicate DNI
+  PATCH  /api/trainees/:id
+  DELETE /api/trainees/:id
+  POST   /api/trainees/:id/routine
+  PATCH  /api/trainees/:id/routine/:exerciseId
+  DELETE /api/trainees/:id/routine/:exerciseId
+  POST   /api/import              one-time localStorage import, refuses if data exists
+Trainee mutations return the full updated trainee; exercise mutations return the exercise.
+
+Auth
+- scrypt (salt:hash) + HMAC-SHA256 token in an httpOnly, SameSite=Lax cookie, 7 days.
+- `npm run seed` creates the coach from COACH_EMAIL / COACH_PASSWORD if none exists.
+- Login throttle in memory (10 tries / 15 min per IP). No bcrypt, jwt, cors or dotenv.
+
+Client swap
+- api.ts (fetch, ApiError), useCollection (load/error/reload), auth gate + LoginScreen.
+- Async forms: await, disable while pending, show server errors (409) inline.
+- Exercise default metric select; routine form preselects it.
+- Import banner when server is empty and localStorage has data.
+
+Build order
+1. server scaffold, db, health, errors   2. user/seed/auth/throttle
+3. exercises CRUD + unique name          4. trainees CRUD + unique DNI
+5. routine sub-resources + prune         6. client proxy/api/auth/swap/async forms
+7. import endpoint + banner              8. smoke test, tag v0.2.0
+
+Dev setup: `docker compose up -d mongo`; copy .env.example to .env; `npm run seed`;
+`npm run dev` in server and client.
 
 
 --------------------------------------------------------------------------------
@@ -89,14 +150,14 @@ D-001 | 2026-12-02 | ACCEPTED | Use MERN stack | Requested; familiar, one langua
 D-002 | 2026-12-02 | ACCEPTED | Minimal dependencies; justify each one | Keeps surface small,
         easy to maintain, easy to hand over.
 D-003 | 2026-12-02 | ACCEPTED | Plain CSS, no framework | One stylesheet is enough at this size.
-D-004 | 2026-12-02 | PROPOSED | Password hashing + tokens with node:crypto (scrypt + HMAC)
+D-004 | 2026-12-02 | ACCEPTED | Password hashing + tokens with node:crypto (scrypt + HMAC)
         instead of bcrypt/jsonwebtoken | Removes 2 deps, zero behaviour loss for v1.
 D-005 | 2026-12-02 | ACCEPTED | No React Router; simple state-based view switching | One less dep;
         revisit if URL needs to be shareable.
-D-006 | 2026-12-02 | OPEN     | "Body workout" = bodyweight exercises only, or any exercise
-        with optional weight? | Affects exercise schema (see To-Do).
-D-007 | 2026-12-02 | OPEN     | Single trainer account vs multi-trainer tenancy? | Affects models
-        from day one.
+D-006 | 2026-12-02 | ACCEPTED | Not bodyweight-only: weight is optional on rep items, and each
+        exercise has a default metric (time | reps) | Covers bodyweight and loaded work.
+D-007 | 2026-12-02 | ACCEPTED | Single trainer, coach-only v1; no student accounts yet | Students
+        pending design; models stay shaped for adding trainerId later.
 D-008 | 2026-12-02 | ACCEPTED | TypeScript on the client | Types on models and log payloads
         pay for themselves; build-time only, no runtime dependency added.
 D-009 | 2026-12-02 | ACCEPTED | Routine = ordered exercise IDs stored on the trainee | Smallest
@@ -104,6 +165,20 @@ D-009 | 2026-12-02 | ACCEPTED | Routine = ordered exercise IDs stored on the tra
 D-010 | 2026-12-02 | ACCEPTED | Routine items are { exerciseId, mode: 'time', minutes } or
         { exerciseId, mode: 'reps', reps, sets, weightKg? } | Covers "40 min", "20x5" and
         "6x3 60kg" without forcing one metric on every exercise.
+D-011 | 2026-12-02 | ACCEPTED | Server owns ids (UUID strings) and timestamps | One-time import
+        can keep browser ids; avoids client clock skew.
+D-012 | 2026-12-02 | ACCEPTED | DNI is unique, enforced by a normalized dniKey index | It is the
+        trainee's identifier; duplicates are data-entry errors.
+D-013 | 2026-12-02 | ACCEPTED | Exercise names unique per the single coach, via nameKey index;
+        duplicate key maps to 409 | Form checks are convenience, not the constraint.
+D-014 | 2026-12-02 | ACCEPTED | Session token in an httpOnly, SameSite=Lax cookie; single coach
+        seeded from env | Not readable by JS; no CSRF dep needed for v1.
+D-015 | 2026-12-02 | ACCEPTED | Exercises hard-deleted and pruned from routines; session logs
+        will snapshot exercise name/params later | Keeps v1 simple without losing history.
+D-016 | 2026-12-02 | ACCEPTED | Exercise.metric ('time' | 'reps', default 'reps') | Lets the
+        routine form preselect the mode for each exercise.
+D-017 | 2026-12-02 | ACCEPTED | One-time POST /api/import from localStorage; server becomes the
+        source of truth | Preserves ids and routines; no offline sync in v1.
 
 Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 
@@ -112,6 +187,12 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 4. DEV LOG
 --------------------------------------------------------------------------------
 Newest first. One entry per working session: date, what happened, what's next.
+
+2026-12-02 (backend iteration)
+- Locked D-004 / D-006 / D-007; added D-011..D-017 for the backend.
+- Plan: /server (Express + Mongoose), cookie auth, exercises/trainees CRUD, routine
+  sub-resources, one-time localStorage import; client swaps to the API.
+- Implementation in progress (see To-Do).
 
 2026-12-02 (later)
 - Client scaffolded: Vite + React + TypeScript in /client (TS per D-008).
@@ -153,21 +234,27 @@ Newest first. One entry per working session: date, what happened, what's next.
 --------------------------------------------------------------------------------
 Legend: [ ] open  [~] in progress  [x] done  [!] blocked
 
-NOW
-- [ ] Confirm open decisions: D-004, D-006, D-007 (D-005 resolved)
+NOW (backend iteration)
+- [x] Lock decisions: D-004, D-006, D-007, D-011..D-017
 - [x] git init + first commit (roadmap)
-- [ ] Scaffold /server: express app, health route, mongo connection
 - [x] Scaffold /client: Vite + React + TS, single stylesheet
-- [x] Client: trainee + exercise forms, lists, per-row delete
-- [x] Client: localStorage persistence (versioned envelope)
-- [ ] Client: swap localStorage for API once /server exists
+- [x] Client: trainee + exercise forms, lists, routines, dialogs, localStorage
+- [ ] Scaffold /server: express, mongoose, health, error handler
+- [ ] Mongo via docker compose + .env
+- [ ] Auth: seed, login/logout/me, cookie, throttle
+- [ ] Exercises CRUD + unique name (409)
+- [ ] Trainees CRUD + unique DNI (409)
+- [ ] Routine sub-resources + prune on exercise delete
+- [ ] Client: api.ts, auth gate, swap localStorage hook, async forms
+- [ ] Import endpoint + banner
+- [ ] Smoke test API end to end
 
 NEXT (data model)
-- [ ] User model (role: trainer | student, name, email, passwordHash)
-- [ ] Exercise model (name, description, muscle group, isBodyweight)
-- [ ] Routine model (trainer, title, exercises[], notes)
-- [ ] Assignment model (routine, student, assignedAt, active)
-- [ ] SessionLog model (student, routine, date, entries[], notes)
+- [x] User model (single coach)
+- [x] Exercise model (name, group, description, metric)
+- [x] Trainee model (routine embedded)
+- [ ] SessionLog model (later, with exercise/param snapshots)
+- [ ] Assignment model (if multiple routines per trainee are needed)
 
 NEXT (features, vertical slices)
 - [ ] Auth: register + login + protected routes (server + client)
@@ -206,6 +293,16 @@ Branches     : main is always runnable; feature branches for anything > 1 commit
 API          : /api/<resource>, JSON only, errors as { error: "message" }
 Naming       : camelCase in JS, snake-free; models singular (User, Routine)
 Dep policy   : add a dependency only with a one-line reason in the commit body
+Versions     : tag each finished iteration (v0.1.0, v0.2.0...) and log it in section 8
+
+
+--------------------------------------------------------------------------------
+8. VERSIONS
+--------------------------------------------------------------------------------
+v0.1.0 | 2026-12-02 | Frontend iteration 1 — trainee/exercise management, routines,
+        localStorage persistence. Tagged.
+v0.2.0 | 2026-12-02 | Backend iteration — Express/Mongoose API, cookie auth, client
+        swap to the API, localStorage import. (tag when done)
 
 
 ================================================================================
