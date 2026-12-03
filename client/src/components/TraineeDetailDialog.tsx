@@ -155,24 +155,15 @@ export function TraineeDetailDialog({ trainee, exercises, onClose, onDelete, onS
               {trainee.name}
             </h2>
 
-            <dl className="details">
-              <div>
-                <dt>DNI</dt>
-                <dd>{trainee.dni || '—'}</dd>
-              </div>
-              <div>
-                <dt>Email</dt>
-                <dd>{trainee.email || '—'}</dd>
-              </div>
-              <div>
-                <dt>Notes</dt>
-                <dd>{trainee.notes || '—'}</dd>
-              </div>
-              <div>
-                <dt>Added</dt>
-                <dd>{new Date(trainee.createdAt).toLocaleDateString()}</dd>
-              </div>
-            </dl>
+            <div className="details">
+              <p className="detail-line">{trainee.dni}</p>
+              {trainee.email && <p className="detail-line">{trainee.email}</p>}
+              {trainee.notes && <p className="detail-line">{`"${trainee.notes}"`}</p>}
+              <p className="detail-line detail-added">
+                <span className="detail-key">Added</span>{' '}
+                {new Date(trainee.createdAt).toLocaleDateString()}
+              </p>
+            </div>
 
             <RoutineSection
               exercises={exercises}
