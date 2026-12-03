@@ -3,9 +3,10 @@ import type { TraineeDraft } from '../types';
 
 interface Props {
   onAdd: (draft: TraineeDraft) => void;
+  onCancel: () => void;
 }
 
-export function TraineeForm({ onAdd }: Props) {
+export function TraineeForm({ onAdd, onCancel }: Props) {
   const [name, setName] = useState('');
   const [dni, setDni] = useState('');
   const [email, setEmail] = useState('');
@@ -79,7 +80,12 @@ export function TraineeForm({ onAdd }: Props) {
         />
       </label>
 
-      <button type="submit">Add trainee</button>
+      <div className="dialog-actions split">
+        <button type="button" className="ghost" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit">Add trainee</button>
+      </div>
     </form>
   );
 }

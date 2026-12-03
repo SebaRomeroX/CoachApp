@@ -71,7 +71,8 @@ Proposed layout
       App.tsx
       types.ts          shared client types
       /lib              storage.ts, usePersistentList.ts
-      /components       TraineeForm, ExerciseForm, TraineeList, ExerciseList
+      /components       forms, lists, Dialog, ConfirmDialog, TraineeDetailDialog,
+                        RoutineSection
       /pages            (later) Login, Dashboard, Routine, Session, Student
       api.ts            (later) thin fetch wrapper
       styles.css        the only stylesheet
@@ -127,6 +128,8 @@ Newest first. One entry per working session: date, what happened, what's next.
   an ordered ID list on the trainee. Deleting an exercise prunes it from routines.
 - Routine items now carry parameters: time (minutes) or reps × sets with optional kg.
   Add and edit inline; legacy ID-only entries migrate to empty reps params.
+- New trainee / New exercise forms moved into dialogs, opened from buttons beside the
+  Trainees and Exercises headings; panels now hold only their lists.
 - localStorage persistence behind a versioned envelope:
   coachapp.trainees, coachapp.exercises.
 - `npm run build` (tsc + vite) passes.

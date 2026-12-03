@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ConfirmDialog } from './components/ConfirmDialog';
+import { Dialog } from './components/Dialog';
 import { ExerciseForm } from './components/ExerciseForm';
 import { ExerciseList } from './components/ExerciseList';
 import { TraineeDetailDialog } from './components/TraineeDetailDialog';
@@ -24,6 +25,7 @@ export default function App() {
   const [exercises, setExercises] = usePersistentList<Exercise>(KEYS.exercises);
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const [selectedTraineeId, setSelectedTraineeId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState<'trainee' | 'exercise' | null>(null);
 
   const selectedTrainee = trainees.find((trainee) => trainee.id === selectedTraineeId) ?? null;
 
@@ -32,12 +34,13 @@ export default function App() {
     setTrainees((prev) => [trainee, ...prev]);
   }
 
-  function addExercise(draft: ExerciseDraft) {
+  function addExercise(draft: ExerciseDraft): boolean {
     const name = normalizeName(draft.name);
-    if (exercises.some((exercise) => normalizeName(exercise.name) === name)) return;
+    if (exercises.some((exercise) => normalizeName(exercise.name) === name)) return false;
 
     const exercise: Exercise = { ...draft, id: createId(), createdAt: new Date().toISOString() };
     setExercises((prev) => [exercise, ...prev]);
+    return true;
   }
 
   function requestRemoveExercise(id: string) {
@@ -52,6 +55,15 @@ export default function App() {
 
   function updateTrainee(updated: Trainee) {
     setTrainees((prev) => prev.map((trainee) => (trainee.id === updated.id ? updated : trainee)));
+  }
+
+  function handleAddTrainee(draft: TraineeDraft) {
+    addTrainee(draft);
+    setFormOpen(null);
+  }
+
+  function handleAddExercise(draft: ExerciseDraft) {
+    if (addExercise(draft)) setFormOpen(null);
   }
 
   function confirmDelete() {
@@ -84,29 +96,46 @@ export default function App() {
       </header>
 
       <main className="layout">
-        <section className="panel" aria-labelledby="new-trainee-heading">
-          <h2 id="new-trainee-heading">New trainee</h2>
-          <TraineeForm onAdd={addTrainee} />
-        </section>
-
-        <section className="panel" aria-labelledby="new-exercise-heading">
-          <h2 id="new-exercise-heading">New exercise</h2>
-          <ExerciseForm
-            onAdd={addExercise}
-            takenNames={exercises.map((exercise) => exercise.name)}
-          />
-        </section>
-
         <section className="panel" aria-labelledby="trainees-heading">
-          <h2 id="trainees-heading">Trainees</h2>
+          <div className="panel-head">
+            <h2 id="trainees-heading">Trainees</h2>
+            <button type="button" className="ghost small" onClick={() => setFormOpen('trainee')}>
+              New trainee
+            </button>
+          </div>
           <TraineeList items={trainees} onSelect={setSelectedTraineeId} />
         </section>
 
         <section className="panel" aria-labelledby="exercises-heading">
-          <h2 id="exercises-heading">Exercises</h2>
+          <div className="panel-head">
+            <h2 id="exercises-heading">Exercises</h2>
+            <button type="button" className="ghost small" onClick={() => setFormOpen('exercise')}>
+              New exercise
+            </button>
+          </div>
           <ExerciseList items={exercises} onRequestRemove={requestRemoveExercise} />
         </section>
       </main>
+
+      <Dialog
+        open={formOpen === 'trainee'}
+        title="New trainee"
+        onClose={() => setFormOpen(null)}
+      >
+        <TraineeForm onAdd={handleAddTrainee} onCancel={() => setFormOpen(null)} />
+      </Dialog>
+
+      <Dialog
+        open={formOpen === 'exercise'}
+        title="New exercise"
+        onClose={() => setFormOpen(null)}
+      >
+        <ExerciseForm
+          onAdd={handleAddExercise}
+          onCancel={() => setFormOpen(null)}
+          takenNames={exercises.map((exercise) => exercise.name)}
+        />
+      </Dialog>
 
       <TraineeDetailDialog
         key={selectedTrainee?.id ?? 'none'}

@@ -4,10 +4,11 @@ import { GROUPS, type ExerciseDraft, type Group } from '../types';
 
 interface Props {
   onAdd: (draft: ExerciseDraft) => void;
+  onCancel: () => void;
   takenNames: string[];
 }
 
-export function ExerciseForm({ onAdd, takenNames }: Props) {
+export function ExerciseForm({ onAdd, onCancel, takenNames }: Props) {
   const [name, setName] = useState('');
   const [group, setGroup] = useState<Group | ''>('');
   const [description, setDescription] = useState('');
@@ -85,7 +86,12 @@ export function ExerciseForm({ onAdd, takenNames }: Props) {
         />
       </label>
 
-      <button type="submit">Add exercise</button>
+      <div className="dialog-actions split">
+        <button type="button" className="ghost" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit">Add exercise</button>
+      </div>
     </form>
   );
 }
