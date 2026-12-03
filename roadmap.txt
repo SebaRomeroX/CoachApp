@@ -130,6 +130,7 @@ Newest first. One entry per working session: date, what happened, what's next.
   Add and edit inline; legacy ID-only entries migrate to empty reps params.
 - New trainee / New exercise forms moved into dialogs, opened from buttons beside the
   Trainees and Exercises headings; panels now hold only their lists.
+- Trainee rows trimmed to name + notes and restyled as bordered, full-width buttons.
 - localStorage persistence behind a versioned envelope:
   coachapp.trainees, coachapp.exercises.
 - `npm run build` (tsc + vite) passes.

@@ -201,6 +201,32 @@ button:hover {
   text-decoration: underline;
 }
 
+.trainee-list {
+  display: grid;
+  gap: 0.5rem;
+  border-top: 0;
+}
+
+.trainee-list li {
+  border-bottom: 0;
+}
+
+.trainee-list .row {
+  padding: 0.55rem 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.trainee-list .row:hover {
+  background: color-mix(in srgb, var(--fg) 6%, var(--bg));
+  border-color: var(--muted);
+}
+
+.trainee-list .row:hover .row-title {
+  text-decoration: none;
+}
+
 .row-main {
   display: grid;
   gap: 0.1rem;
