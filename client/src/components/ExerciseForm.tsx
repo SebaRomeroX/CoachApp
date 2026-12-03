@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { normalizeName } from '../lib/normalize';
-import { GROUPS, type ExerciseDraft, type Group } from '../types';
+import { GROUPS, METRICS, type ExerciseDraft, type Group, type Metric } from '../types';
 
 interface Props {
-  onAdd: (draft: ExerciseDraft) => void;
+  onAdd: (draft: ExerciseDraft) => Promise<void>;
   onCancel?: () => void;
   takenNames: string[];
 }
@@ -12,10 +12,13 @@ export function ExerciseForm({ onAdd, onCancel, takenNames }: Props) {
   const [name, setName] = useState('');
   const [group, setGroup] = useState<Group | ''>('');
   const [description, setDescription] = useState('');
+  const [metric, setMetric] = useState<Metric>('reps');
   const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
 
     const trimmedName = name.trim();
     if (!trimmedName) return;
@@ -27,16 +30,26 @@ export function ExerciseForm({ onAdd, onCancel, takenNames }: Props) {
 
     const trimmedDescription = description.trim();
 
-    onAdd({
-      name: trimmedName,
-      ...(group ? { group } : {}),
-      ...(trimmedDescription ? { description: trimmedDescription } : {}),
-    });
-
-    setName('');
-    setGroup('');
-    setDescription('');
+    setPending(true);
     setError('');
+
+    try {
+      await onAdd({
+        name: trimmedName,
+        ...(group ? { group } : {}),
+        ...(trimmedDescription ? { description: trimmedDescription } : {}),
+        metric,
+      });
+
+      setName('');
+      setGroup('');
+      setDescription('');
+      setMetric('reps');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not add exercise');
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -86,13 +99,26 @@ export function ExerciseForm({ onAdd, onCancel, takenNames }: Props) {
         />
       </label>
 
+      <label className="field">
+        <span>Default metric</span>
+        <select value={metric} onChange={(event) => setMetric(event.target.value as Metric)}>
+          {METRICS.map((option) => (
+            <option key={option} value={option}>
+              {option === 'reps' ? 'Reps and sets' : 'Time'}
+            </option>
+          ))}
+        </select>
+      </label>
+
       <div className={onCancel ? 'dialog-actions split' : 'dialog-actions'}>
         {onCancel && (
           <button type="button" className="ghost" onClick={onCancel}>
             Cancel
           </button>
         )}
-        <button type="submit">Add exercise</button>
+        <button type="submit" disabled={pending}>
+          {pending ? 'Adding…' : 'Add exercise'}
+        </button>
       </div>
     </form>
   );

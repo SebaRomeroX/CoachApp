@@ -68,6 +68,36 @@ header p {
   font-size: 0.9rem;
 }
 
+.app-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.boot {
+  padding: 3rem 0;
+}
+
+.login {
+  max-width: 22rem;
+  margin: 4rem auto 0;
+}
+
+.import-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.import-panel p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
 .layout {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import type { TraineeDraft } from '../types';
 
 interface Props {
-  onAdd: (draft: TraineeDraft) => void;
+  onAdd: (draft: TraineeDraft) => Promise<void>;
   onCancel: () => void;
 }
 
@@ -11,9 +11,12 @@ export function TraineeForm({ onAdd, onCancel }: Props) {
   const [dni, setDni] = useState('');
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
 
     const trimmedName = name.trim();
     const trimmedDni = dni.trim();
@@ -22,17 +25,26 @@ export function TraineeForm({ onAdd, onCancel }: Props) {
     const trimmedEmail = email.trim();
     const trimmedNotes = notes.trim();
 
-    onAdd({
-      name: trimmedName,
-      dni: trimmedDni,
-      ...(trimmedEmail ? { email: trimmedEmail } : {}),
-      ...(trimmedNotes ? { notes: trimmedNotes } : {}),
-    });
+    setPending(true);
+    setError('');
 
-    setName('');
-    setDni('');
-    setEmail('');
-    setNotes('');
+    try {
+      await onAdd({
+        name: trimmedName,
+        dni: trimmedDni,
+        ...(trimmedEmail ? { email: trimmedEmail } : {}),
+        ...(trimmedNotes ? { notes: trimmedNotes } : {}),
+      });
+
+      setName('');
+      setDni('');
+      setEmail('');
+      setNotes('');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not add trainee');
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -80,11 +92,19 @@ export function TraineeForm({ onAdd, onCancel }: Props) {
         />
       </label>
 
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+
       <div className="dialog-actions split">
         <button type="button" className="ghost" onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit">Add trainee</button>
+        <button type="submit" disabled={pending}>
+          {pending ? 'Adding…' : 'Add trainee'}
+        </button>
       </div>
     </form>
   );

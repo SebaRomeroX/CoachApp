@@ -1,0 +1,104 @@
+import type {
+  Exercise,
+  ExerciseDraft,
+  ExercisePatch,
+  RoutineItem,
+  Trainee,
+  TraineeDraft,
+  TraineePatch,
+} from './types';
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (init.body !== undefined && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const response = await fetch(`/api${path}`, {
+    credentials: 'same-origin',
+    ...init,
+    headers,
+  });
+
+  if (response.status === 204) return undefined as T;
+
+  const data = (await response.json().catch(() => null)) as { error?: string } | null;
+  if (!response.ok) {
+    throw new ApiError(response.status, data?.error ?? `Request failed (${response.status})`);
+  }
+
+  return data as T;
+}
+
+function segment(value: string): string {
+  return encodeURIComponent(value);
+}
+
+export interface Session {
+  email: string;
+}
+
+export const api = {
+  me: () => request<Session>('/auth/me'),
+  login: (email: string, password: string) =>
+    request<Session>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+  logout: () => request<void>('/auth/logout', { method: 'POST' }),
+
+  listExercises: () => request<Exercise[]>('/exercises'),
+  createExercise: (draft: ExerciseDraft) =>
+    request<Exercise>('/exercises', { method: 'POST', body: JSON.stringify(draft) }),
+  updateExercise: (id: string, patch: ExercisePatch) =>
+    request<Exercise>(`/exercises/${segment(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
+  deleteExercise: (id: string) =>
+    request<void>(`/exercises/${segment(id)}`, { method: 'DELETE' }),
+
+  listTrainees: () => request<Trainee[]>('/trainees'),
+  createTrainee: (draft: TraineeDraft) =>
+    request<Trainee>('/trainees', { method: 'POST', body: JSON.stringify(draft) }),
+  updateTrainee: (id: string, patch: TraineePatch) =>
+    request<Trainee>(`/trainees/${segment(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
+  deleteTrainee: (id: string) =>
+    request<void>(`/trainees/${segment(id)}`, { method: 'DELETE' }),
+
+  addRoutineItem: (traineeId: string, item: RoutineItem) =>
+    request<Trainee>(`/trainees/${segment(traineeId)}/routine`, {
+      method: 'POST',
+      body: JSON.stringify(item),
+    }),
+  updateRoutineItem: (traineeId: string, exerciseId: string, item: RoutineItem) => {
+    const { exerciseId: _ignored, ...params } = item;
+    return request<Trainee>(
+      `/trainees/${segment(traineeId)}/routine/${segment(exerciseId)}`,
+      { method: 'PATCH', body: JSON.stringify(params) },
+    );
+  },
+  removeRoutineItem: (traineeId: string, exerciseId: string) =>
+    request<Trainee>(`/trainees/${segment(traineeId)}/routine/${segment(exerciseId)}`, {
+      method: 'DELETE',
+    }),
+
+  importData: (payload: { exercises: Exercise[]; trainees: Trainee[] }) =>
+    request<{ exercises: number; trainees: number }>('/import', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+};

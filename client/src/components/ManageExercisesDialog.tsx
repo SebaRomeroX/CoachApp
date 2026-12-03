@@ -1,14 +1,22 @@
 import { useState, type FormEvent } from 'react';
 import { normalizeName } from '../lib/normalize';
-import { GROUPS, type Exercise, type ExerciseDraft, type Group } from '../types';
+import {
+  GROUPS,
+  METRICS,
+  type Exercise,
+  type ExerciseDraft,
+  type ExercisePatch,
+  type Group,
+  type Metric,
+} from '../types';
 import { Dialog } from './Dialog';
 import { ExerciseForm } from './ExerciseForm';
 
 interface Props {
   open: boolean;
   exercises: Exercise[];
-  onAdd: (draft: ExerciseDraft) => boolean;
-  onUpdate: (exercise: Exercise) => void;
+  onAdd: (draft: ExerciseDraft) => Promise<void>;
+  onUpdate: (id: string, patch: ExercisePatch) => Promise<void>;
   onDelete: (exercise: Exercise) => void;
   onClose: () => void;
 }
@@ -25,13 +33,16 @@ export function ManageExercisesDialog({
   const [name, setName] = useState('');
   const [group, setGroup] = useState<Group | ''>('');
   const [description, setDescription] = useState('');
+  const [metric, setMetric] = useState<Metric>('reps');
   const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
   function cancelEdit() {
     setEditingId(null);
     setName('');
     setGroup('');
     setDescription('');
+    setMetric('reps');
     setError('');
   }
 
@@ -40,6 +51,7 @@ export function ManageExercisesDialog({
     setName(exercise.name);
     setGroup(exercise.group ?? '');
     setDescription(exercise.description ?? '');
+    setMetric(exercise.metric);
     setError('');
   }
 
@@ -53,9 +65,9 @@ export function ManageExercisesDialog({
     onDelete(exercise);
   }
 
-  function handleSave(event: FormEvent<HTMLFormElement>) {
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!editingId) return;
+    if (!editingId || pending) return;
 
     const trimmedName = name.trim();
     if (!trimmedName) return;
@@ -69,19 +81,24 @@ export function ManageExercisesDialog({
       return;
     }
 
-    const original = exercises.find((exercise) => exercise.id === editingId);
-    if (!original) return;
-
-    const updated: Exercise = { ...original, name: trimmedName };
-    if (group) updated.group = group;
-    else delete updated.group;
-
     const trimmedDescription = description.trim();
-    if (trimmedDescription) updated.description = trimmedDescription;
-    else delete updated.description;
 
-    onUpdate(updated);
-    cancelEdit();
+    setPending(true);
+    setError('');
+
+    try {
+      await onUpdate(editingId, {
+        name: trimmedName,
+        group: group || null,
+        description: trimmedDescription || null,
+        metric,
+      });
+      cancelEdit();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not save exercise');
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -145,11 +162,27 @@ export function ManageExercisesDialog({
                       />
                     </label>
 
+                    <label className="field">
+                      <span>Default metric</span>
+                      <select
+                        value={metric}
+                        onChange={(event) => setMetric(event.target.value as Metric)}
+                      >
+                        {METRICS.map((option) => (
+                          <option key={option} value={option}>
+                            {option === 'reps' ? 'Reps and sets' : 'Time'}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
                     <div className="dialog-actions split">
                       <button type="button" className="ghost" onClick={cancelEdit}>
                         Cancel
                       </button>
-                      <button type="submit">Save</button>
+                      <button type="submit" disabled={pending}>
+                        {pending ? 'Saving…' : 'Save'}
+                      </button>
                     </div>
                   </form>
                 </li>

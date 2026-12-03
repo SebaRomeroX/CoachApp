@@ -4,9 +4,9 @@ import type { Exercise, RoutineItem } from '../types';
 interface Props {
   exercises: Exercise[];
   routine: RoutineItem[];
-  onAdd: (item: RoutineItem) => void;
-  onUpdate: (exerciseId: string, item: RoutineItem) => void;
-  onRemove: (exerciseId: string) => void;
+  onAdd: (item: RoutineItem) => Promise<void>;
+  onUpdate: (exerciseId: string, item: RoutineItem) => Promise<void>;
+  onRemove: (exerciseId: string) => Promise<void>;
 }
 
 function describe(item: RoutineItem): string {
@@ -26,6 +26,8 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
   const [weight, setWeight] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
   const assigned = routine
     .map((item) => ({
@@ -49,6 +51,7 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
     setWeight('');
     setEditingId(null);
     setAdding(false);
+    setError('');
   }
 
   function startEdit(item: RoutineItem) {
@@ -59,11 +62,21 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
     setReps(item.mode === 'reps' && item.reps > 0 ? String(item.reps) : '');
     setSets(item.mode === 'reps' && item.sets > 0 ? String(item.sets) : '');
     setWeight(item.mode === 'reps' && item.weightKg ? String(item.weightKg) : '');
+    setError('');
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleExerciseChange(nextId: string) {
+    setExerciseId(nextId);
+
+    if (!editingId) {
+      const exercise = exercises.find((item) => item.id === nextId);
+      if (exercise) setMode(exercise.metric);
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!exerciseId) return;
+    if (!exerciseId || pending) return;
 
     let item: RoutineItem;
 
@@ -86,10 +99,29 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
       };
     }
 
-    if (editingId) onUpdate(editingId, item);
-    else onAdd(item);
+    setPending(true);
+    setError('');
 
-    resetForm();
+    try {
+      if (editingId) await onUpdate(editingId, item);
+      else await onAdd(item);
+      resetForm();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not save the routine item');
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function handleRemove(targetId: string) {
+    setError('');
+    if (editingId === targetId) resetForm();
+
+    try {
+      await onRemove(targetId);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not remove the routine item');
+    }
   }
 
   return (
@@ -117,10 +149,7 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
               <button
                 type="button"
                 className="remove"
-                onClick={() => {
-                  if (editingId === exercise.id) resetForm();
-                  onRemove(exercise.id);
-                }}
+                onClick={() => void handleRemove(exercise.id)}
                 aria-label={`Remove ${exercise.name} from routine`}
                 title="Remove"
               >
@@ -129,6 +158,12 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
             </li>
           ))}
         </ul>
+      )}
+
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
       )}
 
       {exercises.length === 0 ? (
@@ -145,7 +180,7 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
         <form className="routine-form" onSubmit={handleSubmit}>
           <select
             value={exerciseId}
-            onChange={(event) => setExerciseId(event.target.value)}
+            onChange={(event) => handleExerciseChange(event.target.value)}
             aria-label="Exercise"
             disabled={editingId !== null}
             required
@@ -223,7 +258,9 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
           </div>
 
           <div className="routine-actions">
-            <button type="submit">{editingId ? 'Update' : 'Add'}</button>
+            <button type="submit" disabled={pending}>
+              {pending ? 'Saving…' : editingId ? 'Update' : 'Add'}
+            </button>
             <button type="button" className="ghost" onClick={resetForm}>
               Cancel
             </button>

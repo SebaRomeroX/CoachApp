@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useDialog } from '../lib/useDialog';
-import type { Exercise, RoutineItem, Trainee } from '../types';
+import type { Exercise, RoutineItem, Trainee, TraineePatch } from '../types';
 import { RoutineSection } from './RoutineSection';
 
 interface Props {
@@ -8,28 +8,43 @@ interface Props {
   exercises: Exercise[];
   onClose: () => void;
   onDelete: (trainee: Trainee) => void;
-  onSave: (trainee: Trainee) => void;
+  onSave: (id: string, patch: TraineePatch) => Promise<void>;
+  onAddRoutineItem: (item: RoutineItem) => Promise<void>;
+  onUpdateRoutineItem: (exerciseId: string, item: RoutineItem) => Promise<void>;
+  onRemoveRoutineItem: (exerciseId: string) => Promise<void>;
 }
 
-export function TraineeDetailDialog({ trainee, exercises, onClose, onDelete, onSave }: Props) {
+export function TraineeDetailDialog({
+  trainee,
+  exercises,
+  onClose,
+  onDelete,
+  onSave,
+  onAddRoutineItem,
+  onUpdateRoutineItem,
+  onRemoveRoutineItem,
+}: Props) {
   const ref = useDialog(trainee !== null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(trainee?.name ?? '');
   const [dni, setDni] = useState(trainee?.dni ?? '');
   const [email, setEmail] = useState(trainee?.email ?? '');
   const [notes, setNotes] = useState(trainee?.notes ?? '');
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
   function cancelEdit() {
     setName(trainee?.name ?? '');
     setDni(trainee?.dni ?? '');
     setEmail(trainee?.email ?? '');
     setNotes(trainee?.notes ?? '');
+    setError('');
     setEditing(false);
   }
 
-  function handleSave(event: FormEvent<HTMLFormElement>) {
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!trainee) return;
+    if (!trainee || pending) return;
 
     const trimmedName = name.trim();
     const trimmedDni = dni.trim();
@@ -38,43 +53,22 @@ export function TraineeDetailDialog({ trainee, exercises, onClose, onDelete, onS
     const trimmedEmail = email.trim();
     const trimmedNotes = notes.trim();
 
-    const updated: Trainee = { ...trainee, name: trimmedName, dni: trimmedDni };
-    if (trimmedEmail) updated.email = trimmedEmail;
-    else delete updated.email;
-    if (trimmedNotes) updated.notes = trimmedNotes;
-    else delete updated.notes;
+    setPending(true);
+    setError('');
 
-    onSave(updated);
-    setEditing(false);
-  }
-
-  function addToRoutine(item: RoutineItem) {
-    if (!trainee) return;
-
-    const routine = trainee.routine ?? [];
-    if (routine.some((existing) => existing.exerciseId === item.exerciseId)) return;
-
-    onSave({ ...trainee, routine: [...routine, item] });
-  }
-
-  function updateRoutineItem(exerciseId: string, item: RoutineItem) {
-    if (!trainee) return;
-
-    onSave({
-      ...trainee,
-      routine: (trainee.routine ?? []).map((existing) =>
-        existing.exerciseId === exerciseId ? item : existing,
-      ),
-    });
-  }
-
-  function removeFromRoutine(exerciseId: string) {
-    if (!trainee) return;
-
-    onSave({
-      ...trainee,
-      routine: (trainee.routine ?? []).filter((item) => item.exerciseId !== exerciseId),
-    });
+    try {
+      await onSave(trainee.id, {
+        name: trimmedName,
+        dni: trimmedDni,
+        email: trimmedEmail || null,
+        notes: trimmedNotes || null,
+      });
+      setEditing(false);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not save trainee');
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -142,11 +136,19 @@ export function TraineeDetailDialog({ trainee, exercises, onClose, onDelete, onS
               />
             </label>
 
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+
             <div className="dialog-actions split">
               <button type="button" className="ghost" onClick={cancelEdit}>
                 Cancel
               </button>
-              <button type="submit">Save</button>
+              <button type="submit" disabled={pending}>
+                {pending ? 'Saving…' : 'Save'}
+              </button>
             </div>
           </form>
         ) : (
@@ -168,9 +170,9 @@ export function TraineeDetailDialog({ trainee, exercises, onClose, onDelete, onS
             <RoutineSection
               exercises={exercises}
               routine={trainee.routine ?? []}
-              onAdd={addToRoutine}
-              onUpdate={updateRoutineItem}
-              onRemove={removeFromRoutine}
+              onAdd={onAddRoutineItem}
+              onUpdate={onUpdateRoutineItem}
+              onRemove={onRemoveRoutineItem}
             />
 
             <div className="dialog-actions split dialog-footer">
