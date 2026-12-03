@@ -70,6 +70,7 @@ Proposed layout (v0.2.0)
       /models             User, Exercise, Trainee
       /routes             auth, exercises, trainees, import
       /lib                normalize, validate
+      /test               node:test for auth + validation
   /client
     index.html
     vite.config.ts        /api proxy to :3001
@@ -79,7 +80,7 @@ Proposed layout (v0.2.0)
       api.ts              typed fetch wrapper (ApiError)
       types.ts            shared client types
       /pages              LoginScreen, Workspace
-      /lib                storage.ts (import only), useCollection.ts, useDialog.ts
+      /lib                storage.ts (import only), local-import.ts, useDialog.ts
       /components         forms, lists, Dialog, ConfirmDialog, TraineeDetailDialog,
                           RoutineSection, ManageExercisesDialog
       styles.css          the only stylesheet
@@ -188,7 +189,24 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 --------------------------------------------------------------------------------
 Newest first. One entry per working session: date, what happened, what's next.
 
-2026-12-02 (backend iteration)
+2026-12-02 (backend iteration, v0.2.0)
+- Built /server with Express + Mongoose only: health, JSON limit, error handler,
+  cookie auth (scrypt + HMAC), login throttle, seed script.
+- Models: User (single coach), Exercise (nameKey unique, metric), Trainee (dniKey
+  unique, embedded routine). Server owns ids and timestamps.
+- API: auth, exercises CRUD (409 on duplicate), trainees CRUD (409 on duplicate DNI),
+  routine add/update/remove (exercise must exist, no duplicates), prune on delete.
+- One-time import accepts the old localStorage envelopes, preserves ids, validates
+  everything, refuses if the server has data, and rolls back on failure.
+- Client swapped to the API: api.ts + ApiError, auth gate + LoginScreen, Workspace
+  loads both collections, async forms with inline server errors, pending buttons.
+- Exercise default metric select; routine form preselects the exercise's metric.
+- Import banner appears when the server is empty and this browser still has local data.
+- Vite proxies /api to :3001; production serves client/dist from Express.
+- 17 node:test cases for auth and validation pass; `npm run build` passes.
+- Next: session logs / assignments design (see NEXT).
+
+2026-12-02 (backend plan)
 - Locked D-004 / D-006 / D-007; added D-011..D-017 for the backend.
 - Plan: /server (Express + Mongoose), cookie auth, exercises/trainees CRUD, routine
   sub-resources, one-time localStorage import; client swaps to the API.
@@ -239,15 +257,16 @@ NOW (backend iteration)
 - [x] git init + first commit (roadmap)
 - [x] Scaffold /client: Vite + React + TS, single stylesheet
 - [x] Client: trainee + exercise forms, lists, routines, dialogs, localStorage
-- [ ] Scaffold /server: express, mongoose, health, error handler
-- [ ] Mongo via docker compose + .env
-- [ ] Auth: seed, login/logout/me, cookie, throttle
-- [ ] Exercises CRUD + unique name (409)
-- [ ] Trainees CRUD + unique DNI (409)
-- [ ] Routine sub-resources + prune on exercise delete
-- [ ] Client: api.ts, auth gate, swap localStorage hook, async forms
-- [ ] Import endpoint + banner
-- [ ] Smoke test API end to end
+- [x] Scaffold /server: express, mongoose, health, error handler
+- [x] Mongo via docker compose + .env
+- [x] Auth: seed, login/logout/me, cookie, throttle
+- [x] Exercises CRUD + unique name (409)
+- [x] Trainees CRUD + unique DNI (409)
+- [x] Routine sub-resources + prune on exercise delete
+- [x] Client: api.ts, auth gate, swap localStorage hook, async forms
+- [x] Import endpoint + banner
+- [x] Smoke test API end to end
+- [x] node:test pass for auth + validation
 
 NEXT (data model)
 - [x] User model (single coach)
@@ -302,7 +321,7 @@ Versions     : tag each finished iteration (v0.1.0, v0.2.0...) and log it in sec
 v0.1.0 | 2026-12-02 | Frontend iteration 1 — trainee/exercise management, routines,
         localStorage persistence. Tagged.
 v0.2.0 | 2026-12-02 | Backend iteration — Express/Mongoose API, cookie auth, client
-        swap to the API, localStorage import. (tag when done)
+        swap to the API, one-time localStorage import, node:test coverage. Tagged.
 
 
 ================================================================================
