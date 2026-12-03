@@ -133,6 +133,8 @@ Newest first. One entry per working session: date, what happened, what's next.
 - Trainee rows trimmed to name + notes and restyled as bordered, full-width buttons.
 - Trainee modal shows raw values (DNI, email, quoted notes) with no field labels; only
   "Added" keeps its label.
+- Trainee modal sections (data / routine / actions) separated by gaps and hairlines; the
+  routine add form is collapsed behind an "Add exercise" button.
 - localStorage persistence behind a versioned envelope:
   coachapp.trainees, coachapp.exercises.
 - `npm run build` (tsc + vite) passes.

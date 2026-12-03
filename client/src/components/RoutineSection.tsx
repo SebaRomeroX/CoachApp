@@ -25,6 +25,7 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
   const [sets, setSets] = useState('');
   const [weight, setWeight] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
 
   const assigned = routine
     .map((item) => ({
@@ -47,6 +48,7 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
     setSets('');
     setWeight('');
     setEditingId(null);
+    setAdding(false);
   }
 
   function startEdit(item: RoutineItem) {
@@ -131,8 +133,14 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
 
       {exercises.length === 0 ? (
         <p className="routine-empty">Create an exercise first.</p>
-      ) : available.length === 0 && editingId === null ? (
-        <p className="routine-empty">All exercises are in the routine.</p>
+      ) : editingId === null && !adding ? (
+        available.length === 0 ? (
+          <p className="routine-empty">All exercises are in the routine.</p>
+        ) : (
+          <button type="button" className="ghost small" onClick={() => setAdding(true)}>
+            Add exercise
+          </button>
+        )
       ) : (
         <form className="routine-form" onSubmit={handleSubmit}>
           <select
@@ -216,11 +224,9 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
 
           <div className="routine-actions">
             <button type="submit">{editingId ? 'Update' : 'Add'}</button>
-            {editingId && (
-              <button type="button" className="ghost" onClick={resetForm}>
-                Cancel
-              </button>
-            )}
+            <button type="button" className="ghost" onClick={resetForm}>
+              Cancel
+            </button>
           </div>
         </form>
       )}

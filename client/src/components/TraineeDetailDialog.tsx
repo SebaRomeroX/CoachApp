@@ -173,7 +173,7 @@ export function TraineeDetailDialog({ trainee, exercises, onClose, onDelete, onS
               onRemove={removeFromRoutine}
             />
 
-            <div className="dialog-actions split">
+            <div className="dialog-actions split dialog-footer">
               <button
                 type="button"
                 className="ghost danger-text"
