@@ -143,19 +143,34 @@ export function TraineeDetailDialog({
             )}
 
             <div className="dialog-actions split">
-              <button type="button" className="ghost" onClick={cancelEdit}>
-                Cancel
+              <button
+                type="button"
+                className="ghost danger-text"
+                onClick={() => onDelete(trainee)}
+                disabled={pending}
+              >
+                Delete
               </button>
-              <button type="submit" disabled={pending}>
-                {pending ? 'Saving…' : 'Save'}
-              </button>
+              <div className="dialog-actions">
+                <button type="button" className="ghost" onClick={cancelEdit}>
+                  Cancel
+                </button>
+                <button type="submit" disabled={pending}>
+                  {pending ? 'Saving…' : 'Save'}
+                </button>
+              </div>
             </div>
           </form>
         ) : (
           <>
-            <h2 id="trainee-title" className="dialog-title">
-              {trainee.name}
-            </h2>
+            <div className="dialog-head">
+              <h2 id="trainee-title" className="dialog-title">
+                {trainee.name}
+              </h2>
+              <button type="button" className="ghost small" onClick={() => setEditing(true)}>
+                Edit
+              </button>
+            </div>
 
             <div className="details">
               <p className="detail-line">{trainee.dni}</p>
@@ -175,22 +190,10 @@ export function TraineeDetailDialog({
               onRemove={onRemoveRoutineItem}
             />
 
-            <div className="dialog-actions split dialog-footer">
-              <button
-                type="button"
-                className="ghost danger-text"
-                onClick={() => onDelete(trainee)}
-              >
-                Delete
+            <div className="dialog-actions dialog-footer">
+              <button type="button" onClick={onClose}>
+                Close
               </button>
-              <div className="dialog-actions">
-                <button type="button" className="ghost" onClick={() => setEditing(true)}>
-                  Edit
-                </button>
-                <button type="button" onClick={onClose}>
-                  Close
-                </button>
-              </div>
             </div>
           </>
         ))}
