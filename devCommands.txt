@@ -1,0 +1,7 @@
+Dev commands:
+docker compose up -d mongo
+cd server && cp .env.example .env   # set AUTH_SECRET / coach creds
+cd server && npm run seed && npm run dev
+cd client && npm run dev
+
+credentials: coach@example.com / change-me;
