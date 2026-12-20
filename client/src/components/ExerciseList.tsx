@@ -10,7 +10,7 @@ export function ExerciseList({ items }: Props) {
   }
 
   return (
-    <ul className="list">
+    <ul className="list exercise-list">
       {items.map((exercise) => {
         const meta = [exercise.group, exercise.description].filter(Boolean).join(' · ');
 

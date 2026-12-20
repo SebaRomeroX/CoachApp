@@ -197,6 +197,9 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 Newest first. One entry per working session: date, what happened, what's next.
 
 2026-12-20
+- Exercise list rows (panel and manage dialog) reserve a fixed meta line, so rows
+  with just a name and rows with group/description are the same height; long meta
+  truncates with an ellipsis.
 - Exercise groups are manageable: defaults (push, pull, legs, core, full body) live
   on the coach document; "Manage groups" in the Manage exercises dialog adds and
   removes groups (removal asks for confirmation and ungroups affected exercises).

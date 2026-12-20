@@ -271,6 +271,21 @@ button:hover {
   min-width: 0;
 }
 
+.exercise-list .row-main,
+.manage-list .row-main {
+  grid-template-rows: auto 1.25rem;
+  align-content: center;
+  padding: 0.55rem 0;
+}
+
+.exercise-list .row-meta,
+.manage-list .row-meta {
+  line-height: 1.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .row-title {
   font-size: 0.9rem;
 }
