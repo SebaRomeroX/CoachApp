@@ -189,6 +189,11 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 --------------------------------------------------------------------------------
 Newest first. One entry per working session: date, what happened, what's next.
 
+2026-12-20
+- Manage exercises dialog: the new-exercise form is toggled by a "New exercise"
+  button; it collapses after adding or Cancel. Starting one closes any inline edit
+  and vice versa.
+
 2026-12-19
 - Trainee modal: Edit moved to the top-right of the name row; Delete moved into the
   edit form's action row (left, danger); the detail footer now only has Close.

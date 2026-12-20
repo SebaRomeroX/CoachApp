@@ -29,6 +29,7 @@ export function ManageExercisesDialog({
   onDelete,
   onClose,
 }: Props) {
+  const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [group, setGroup] = useState<Group | ''>('');
@@ -47,6 +48,7 @@ export function ManageExercisesDialog({
   }
 
   function startEdit(exercise: Exercise) {
+    setAdding(false);
     setEditingId(exercise.id);
     setName(exercise.name);
     setGroup(exercise.group ?? '');
@@ -55,9 +57,20 @@ export function ManageExercisesDialog({
     setError('');
   }
 
+  function startAdd() {
+    if (editingId) cancelEdit();
+    setAdding(true);
+  }
+
   function handleClose() {
     cancelEdit();
+    setAdding(false);
     onClose();
+  }
+
+  async function handleAdd(draft: ExerciseDraft) {
+    await onAdd(draft);
+    setAdding(false);
   }
 
   function handleDelete(exercise: Exercise) {
@@ -103,7 +116,17 @@ export function ManageExercisesDialog({
 
   return (
     <Dialog open={open} title="Manage exercises" onClose={handleClose}>
-      <ExerciseForm onAdd={onAdd} takenNames={exercises.map((exercise) => exercise.name)} />
+      {adding ? (
+        <ExerciseForm
+          onAdd={handleAdd}
+          onCancel={() => setAdding(false)}
+          takenNames={exercises.map((exercise) => exercise.name)}
+        />
+      ) : (
+        <button type="button" className="ghost small manage-add" onClick={startAdd}>
+          New exercise
+        </button>
+      )}
 
       {exercises.length === 0 ? (
         <p className="empty">No exercises yet.</p>

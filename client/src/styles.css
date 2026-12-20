@@ -513,6 +513,10 @@ button:hover {
   flex: 1;
 }
 
+.manage-add {
+  margin-top: 1rem;
+}
+
 .manage-list {
   margin-top: 1.25rem;
   max-height: 40vh;
