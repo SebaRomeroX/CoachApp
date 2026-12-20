@@ -197,25 +197,14 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
                   </div>
 
                   {!isEditing && (
-                    <>
-                      <button
-                        type="button"
-                        className="link"
-                        onClick={() => startEdit(item)}
-                        aria-label={`Edit ${exercise.name}`}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="remove"
-                        onClick={() => void handleRemove(exercise.id)}
-                        aria-label={`Remove ${exercise.name} from routine`}
-                        title="Remove"
-                      >
-                        ×
-                      </button>
-                    </>
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() => startEdit(item)}
+                      aria-label={`Edit ${exercise.name}`}
+                    >
+                      Edit
+                    </button>
                   )}
                 </div>
 
