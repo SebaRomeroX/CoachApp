@@ -178,30 +178,33 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
         )
       ) : (
         <form className="routine-form" onSubmit={handleSubmit}>
-          <select
-            value={exerciseId}
-            onChange={(event) => handleExerciseChange(event.target.value)}
-            aria-label="Exercise"
-            disabled={editingId !== null}
-            required
-          >
-            <option value="">Add exercise…</option>
-            {selectable.map((exercise) => (
-              <option key={exercise.id} value={exercise.id}>
-                {exercise.name}
-              </option>
-            ))}
-          </select>
+          {editingId === null && (
+            <select
+              value={exerciseId}
+              onChange={(event) => handleExerciseChange(event.target.value)}
+              aria-label="Exercise"
+              required
+            >
+              <option value="">Add exercise…</option>
+              {selectable.map((exercise) => (
+                <option key={exercise.id} value={exercise.id}>
+                  {exercise.name}
+                </option>
+              ))}
+            </select>
+          )}
 
           <div className="routine-params">
-            <select
-              value={mode}
-              onChange={(event) => setMode(event.target.value as 'time' | 'reps')}
-              aria-label="Parameter type"
-            >
-              <option value="reps">Reps</option>
-              <option value="time">Time</option>
-            </select>
+            {editingId === null && (
+              <select
+                value={mode}
+                onChange={(event) => setMode(event.target.value as 'time' | 'reps')}
+                aria-label="Parameter type"
+              >
+                <option value="reps">Reps</option>
+                <option value="time">Time</option>
+              </select>
+            )}
 
             {mode === 'time' ? (
               <label className="param">
