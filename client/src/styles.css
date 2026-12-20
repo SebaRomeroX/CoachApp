@@ -420,12 +420,15 @@ button:hover {
 }
 
 .routine-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
   padding: 0.35rem 0;
   border-bottom: 1px solid var(--line);
   font-size: 0.88rem;
+}
+
+.routine-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .routine-empty {
@@ -451,10 +454,6 @@ button:hover {
   font-size: 0.82rem;
 }
 
-.routine-form select:disabled {
-  opacity: 0.6;
-}
-
 .routine-params {
   display: flex;
   align-items: center;
@@ -478,6 +477,16 @@ button:hover {
 .routine-actions {
   display: flex;
   gap: 0.4rem;
+}
+
+.routine-actions.split {
+  justify-content: space-between;
+}
+
+.routine-edit-form {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--line);
 }
 
 .routine-actions button {

@@ -40,8 +40,6 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
     (exercise) => !routine.some((item) => item.exerciseId === exercise.id),
   );
 
-  const selectable = editingId ? exercises : available;
-
   function resetForm() {
     setExerciseId('');
     setMode('reps');
@@ -62,6 +60,7 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
     setReps(item.mode === 'reps' && item.reps > 0 ? String(item.reps) : '');
     setSets(item.mode === 'reps' && item.sets > 0 ? String(item.sets) : '');
     setWeight(item.mode === 'reps' && item.weightKg ? String(item.weightKg) : '');
+    setAdding(false);
     setError('');
   }
 
@@ -124,6 +123,60 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
     }
   }
 
+  const paramFields =
+    mode === 'time' ? (
+      <label className="param">
+        <input
+          type="number"
+          min="1"
+          step="1"
+          value={minutes}
+          onChange={(event) => setMinutes(event.target.value)}
+          placeholder="40"
+          required
+        />
+        <span>min</span>
+      </label>
+    ) : (
+      <>
+        <label className="param">
+          <input
+            type="number"
+            min="1"
+            step="1"
+            value={reps}
+            onChange={(event) => setReps(event.target.value)}
+            placeholder="15"
+            required
+          />
+          <span>reps</span>
+        </label>
+        <label className="param">
+          <input
+            type="number"
+            min="1"
+            step="1"
+            value={sets}
+            onChange={(event) => setSets(event.target.value)}
+            placeholder="3"
+            required
+          />
+          <span>sets</span>
+        </label>
+        <label className="param">
+          <input
+            type="number"
+            min="0"
+            step="0.5"
+            value={weight}
+            onChange={(event) => setWeight(event.target.value)}
+            placeholder="—"
+          />
+          <span>kg</span>
+        </label>
+      </>
+    );
+
   return (
     <section className="routine" aria-labelledby="routine-heading">
       <h3 id="routine-heading">Routine</h3>
@@ -132,143 +185,133 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
         <p className="routine-empty">No exercises assigned yet.</p>
       ) : (
         <ul className="routine-list">
-          {assigned.map(({ item, exercise }) => (
-            <li key={exercise.id}>
-              <div className="row-main">
-                <span className="row-title">{exercise.name}</span>
-                <span className="row-meta">{describe(item)}</span>
-              </div>
-              <button
-                type="button"
-                className="link"
-                onClick={() => startEdit(item)}
-                aria-label={`Edit ${exercise.name}`}
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                className="remove"
-                onClick={() => void handleRemove(exercise.id)}
-                aria-label={`Remove ${exercise.name} from routine`}
-                title="Remove"
-              >
-                ×
-              </button>
-            </li>
-          ))}
+          {assigned.map(({ item, exercise }) => {
+            const isEditing = editingId === exercise.id;
+
+            return (
+              <li key={exercise.id}>
+                <div className="routine-row">
+                  <div className="row-main">
+                    <span className="row-title">{exercise.name}</span>
+                    <span className="row-meta">{describe(item)}</span>
+                  </div>
+
+                  {!isEditing && (
+                    <>
+                      <button
+                        type="button"
+                        className="link"
+                        onClick={() => startEdit(item)}
+                        aria-label={`Edit ${exercise.name}`}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="remove"
+                        onClick={() => void handleRemove(exercise.id)}
+                        aria-label={`Remove ${exercise.name} from routine`}
+                        title="Remove"
+                      >
+                        ×
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {isEditing && (
+                  <form className="routine-form routine-edit-form" onSubmit={handleSubmit}>
+                    <div className="routine-params">{paramFields}</div>
+
+                    {error && (
+                      <p className="error" role="alert">
+                        {error}
+                      </p>
+                    )}
+
+                    <div className="routine-actions split">
+                      <button
+                        type="button"
+                        className="ghost danger-text"
+                        onClick={() => void handleRemove(exercise.id)}
+                        disabled={pending}
+                      >
+                        Delete
+                      </button>
+                      <div className="routine-actions">
+                        <button type="button" className="ghost" onClick={resetForm}>
+                          Cancel
+                        </button>
+                        <button type="submit" disabled={pending}>
+                          {pending ? 'Saving…' : 'Update'}
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
 
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      {editingId === null && (
+        <>
+          {exercises.length === 0 ? (
+            <p className="routine-empty">Create an exercise first.</p>
+          ) : !adding ? (
+            available.length === 0 ? (
+              <p className="routine-empty">All exercises are in the routine.</p>
+            ) : (
+              <button type="button" className="ghost small" onClick={() => setAdding(true)}>
+                Add exercise
+              </button>
+            )
+          ) : (
+            <form className="routine-form" onSubmit={handleSubmit}>
+              <select
+                value={exerciseId}
+                onChange={(event) => handleExerciseChange(event.target.value)}
+                aria-label="Exercise"
+                required
+              >
+                <option value="">Add exercise…</option>
+                {available.map((exercise) => (
+                  <option key={exercise.id} value={exercise.id}>
+                    {exercise.name}
+                  </option>
+                ))}
+              </select>
 
-      {exercises.length === 0 ? (
-        <p className="routine-empty">Create an exercise first.</p>
-      ) : editingId === null && !adding ? (
-        available.length === 0 ? (
-          <p className="routine-empty">All exercises are in the routine.</p>
-        ) : (
-          <button type="button" className="ghost small" onClick={() => setAdding(true)}>
-            Add exercise
-          </button>
-        )
-      ) : (
-        <form className="routine-form" onSubmit={handleSubmit}>
-          {editingId === null && (
-            <select
-              value={exerciseId}
-              onChange={(event) => handleExerciseChange(event.target.value)}
-              aria-label="Exercise"
-              required
-            >
-              <option value="">Add exercise…</option>
-              {selectable.map((exercise) => (
-                <option key={exercise.id} value={exercise.id}>
-                  {exercise.name}
-                </option>
-              ))}
-            </select>
+              <div className="routine-params">
+                <select
+                  value={mode}
+                  onChange={(event) => setMode(event.target.value as 'time' | 'reps')}
+                  aria-label="Parameter type"
+                >
+                  <option value="reps">Reps</option>
+                  <option value="time">Time</option>
+                </select>
+                {paramFields}
+              </div>
+
+              <div className="routine-actions">
+                <button type="submit" disabled={pending}>
+                  {pending ? 'Saving…' : 'Add'}
+                </button>
+                <button type="button" className="ghost" onClick={resetForm}>
+                  Cancel
+                </button>
+              </div>
+            </form>
           )}
 
-          <div className="routine-params">
-            {editingId === null && (
-              <select
-                value={mode}
-                onChange={(event) => setMode(event.target.value as 'time' | 'reps')}
-                aria-label="Parameter type"
-              >
-                <option value="reps">Reps</option>
-                <option value="time">Time</option>
-              </select>
-            )}
-
-            {mode === 'time' ? (
-              <label className="param">
-                <input
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={minutes}
-                  onChange={(event) => setMinutes(event.target.value)}
-                  placeholder="40"
-                  required
-                />
-                <span>min</span>
-              </label>
-            ) : (
-              <>
-                <label className="param">
-                  <input
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={reps}
-                    onChange={(event) => setReps(event.target.value)}
-                    placeholder="15"
-                    required
-                  />
-                  <span>reps</span>
-                </label>
-                <label className="param">
-                  <input
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={sets}
-                    onChange={(event) => setSets(event.target.value)}
-                    placeholder="3"
-                    required
-                  />
-                  <span>sets</span>
-                </label>
-                <label className="param">
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.5"
-                    value={weight}
-                    onChange={(event) => setWeight(event.target.value)}
-                    placeholder="—"
-                  />
-                  <span>kg</span>
-                </label>
-              </>
-            )}
-          </div>
-
-          <div className="routine-actions">
-            <button type="submit" disabled={pending}>
-              {pending ? 'Saving…' : editingId ? 'Update' : 'Add'}
-            </button>
-            <button type="button" className="ghost" onClick={resetForm}>
-              Cancel
-            </button>
-          </div>
-        </form>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+        </>
       )}
     </section>
   );

@@ -194,6 +194,8 @@ Newest first. One entry per working session: date, what happened, what's next.
   edit form's action row (left, danger); the detail footer now only has Close.
 - Routine item edit form shows only the numeric parameters; the exercise and
   parameter-type (metric) selects are hidden while editing.
+- Routine item edit form now opens directly under the row being edited; its Delete
+  button sits inside the form (row's × hidden while editing).
 
 2026-12-02 (backend iteration, v0.2.0)
 - Built /server with Express + Mongoose only: health, JSON limit, error handler,
