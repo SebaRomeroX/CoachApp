@@ -57,6 +57,12 @@ export const api = {
     }),
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
 
+  listGroups: () => request<string[]>('/groups'),
+  createGroup: (name: string) =>
+    request<string[]>('/groups', { method: 'POST', body: JSON.stringify({ name }) }),
+  deleteGroup: (name: string) =>
+    request<string[]>(`/groups/${segment(name)}`, { method: 'DELETE' }),
+
   listExercises: () => request<Exercise[]>('/exercises'),
   createExercise: (draft: ExerciseDraft) =>
     request<Exercise>('/exercises', { method: 'POST', body: JSON.stringify(draft) }),

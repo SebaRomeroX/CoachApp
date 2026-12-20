@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { normalizeName } from '../lib/normalize';
-import { GROUPS, METRICS, type ExerciseDraft, type Group, type Metric } from '../types';
+import { METRICS, type ExerciseDraft, type Group, type Metric } from '../types';
 
 interface Props {
   onAdd: (draft: ExerciseDraft) => Promise<void>;
   onCancel?: () => void;
   takenNames: string[];
+  groups: string[];
 }
 
-export function ExerciseForm({ onAdd, onCancel, takenNames }: Props) {
+export function ExerciseForm({ onAdd, onCancel, takenNames, groups }: Props) {
   const [name, setName] = useState('');
   const [group, setGroup] = useState<Group | ''>('');
   const [description, setDescription] = useState('');
@@ -80,7 +81,7 @@ export function ExerciseForm({ onAdd, onCancel, takenNames }: Props) {
         </span>
         <select value={group} onChange={(event) => setGroup(event.target.value as Group | '')}>
           <option value="">—</option>
-          {GROUPS.map((option) => (
+          {groups.map((option) => (
             <option key={option} value={option}>
               {option}
             </option>

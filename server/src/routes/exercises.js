@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { loadCoach } from '../lib/coach.js';
 import { HttpError } from '../lib/http-error.js';
 import { parseExerciseCreate, parseExercisePatch } from '../lib/validate.js';
 import { Exercise } from '../models/Exercise.js';
@@ -11,7 +12,8 @@ router.get('/', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const exercise = await Exercise.create(parseExerciseCreate(req.body));
+  const coach = await loadCoach();
+  const exercise = await Exercise.create(parseExerciseCreate(req.body, coach.groups));
   res.status(201).json(exercise);
 });
 
@@ -19,7 +21,8 @@ router.patch('/:id', async (req, res) => {
   const exercise = await Exercise.findById(req.params.id);
   if (!exercise) throw new HttpError(404, 'Exercise not found');
 
-  const patch = parseExercisePatch(req.body);
+  const coach = await loadCoach();
+  const patch = parseExercisePatch(req.body, coach.groups);
   for (const [key, value] of Object.entries(patch)) exercise[key] = value;
 
   await exercise.save();

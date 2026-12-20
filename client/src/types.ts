@@ -1,6 +1,4 @@
-export const GROUPS = ['push', 'pull', 'legs', 'core', 'full body'] as const;
-
-export type Group = (typeof GROUPS)[number];
+export type Group = string;
 
 export const METRICS = ['time', 'reps'] as const;
 

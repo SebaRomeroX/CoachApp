@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { hashPassword } from './auth.js';
 import { connectDb } from './db.js';
+import { DEFAULT_GROUPS } from './lib/groups.js';
 import { User } from './models/User.js';
 
 const uri = process.env.MONGO_URI ?? 'mongodb://127.0.0.1:27017/coachapp';
@@ -20,6 +21,7 @@ if ((await User.countDocuments()) > 0) {
   await User.create({
     email: email.trim().toLowerCase(),
     passwordHash: await hashPassword(password),
+    groups: [...DEFAULT_GROUPS],
   });
   console.log(`Coach ${email} created.`);
 }

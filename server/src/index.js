@@ -9,6 +9,7 @@ import { Trainee } from './models/Trainee.js';
 import { User } from './models/User.js';
 import authRouter from './routes/auth.js';
 import exercisesRouter from './routes/exercises.js';
+import groupsRouter from './routes/groups.js';
 import importRouter from './routes/import.js';
 import traineesRouter from './routes/trainees.js';
 
@@ -18,6 +19,7 @@ app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRouter);
+app.use('/api/groups', requireAuth, groupsRouter);
 app.use('/api/exercises', requireAuth, exercisesRouter);
 app.use('/api/trainees', requireAuth, traineesRouter);
 app.use('/api/import', requireAuth, importRouter);

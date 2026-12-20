@@ -4,6 +4,8 @@ import { normalizeDni, normalizeName } from '../src/lib/normalize.js';
 import {
   parseExerciseCreate,
   parseExercisePatch,
+  parseGroup,
+  parseGroupName,
   parseRoutineItem,
   parseRoutineParams,
   parseTraineeCreate,
@@ -56,6 +58,21 @@ test('exercise patch keeps only provided fields and null clears', () => {
   assert.deepEqual(parseExercisePatch({ group: null }), { group: null });
   assert.deepEqual(parseExercisePatch({ name: ' Dip ' }), { name: 'Dip' });
   rejects(() => parseExercisePatch({}));
+});
+
+test('group names are trimmed, collapsed and bounded', () => {
+  assert.equal(parseGroupName('  Upper   Body '), 'Upper Body');
+  rejects(() => parseGroupName('   '));
+  rejects(() => parseGroupName('x'.repeat(31)));
+  rejects(() => parseGroupName(5));
+});
+
+test('group validation uses the coach list when provided', () => {
+  assert.equal(parseGroup('glutes', ['glutes']), 'glutes');
+  rejects(() => parseGroup('push', ['glutes']));
+  assert.deepEqual(parseExerciseCreate({ name: 'Bridge', group: 'glutes' }, ['glutes']).group, 'glutes');
+  rejects(() => parseExerciseCreate({ name: 'Bridge', group: 'push' }, ['glutes']));
+  assert.deepEqual(parseExercisePatch({ group: 'glutes' }, ['glutes']), { group: 'glutes' });
 });
 
 test('trainee create trims and defaults optionals', () => {

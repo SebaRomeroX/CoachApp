@@ -25,15 +25,24 @@ interface Props {
 
 type PendingDelete =
   | { kind: 'trainee'; id: string; name: string }
-  | { kind: 'exercise'; id: string; name: string };
+  | { kind: 'exercise'; id: string; name: string }
+  | { kind: 'group'; name: string };
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : 'Something went wrong';
 }
 
+function deleteMessage(target: PendingDelete): string {
+  if (target.kind === 'group') {
+    return `Delete group "${target.name}"? Exercises in it will be left without a group.`;
+  }
+  return `Delete "${target.name}"? This can't be undone.`;
+}
+
 export function Workspace({ email, onLogout }: Props) {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [trainees, setTrainees] = useState<Trainee[]>([]);
+  const [groups, setGroups] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -49,12 +58,14 @@ export function Workspace({ email, onLogout }: Props) {
     setLoadError('');
 
     try {
-      const [nextExercises, nextTrainees] = await Promise.all([
+      const [nextExercises, nextTrainees, nextGroups] = await Promise.all([
         api.listExercises(),
         api.listTrainees(),
+        api.listGroups(),
       ]);
       setExercises(nextExercises);
       setTrainees(nextTrainees);
+      setGroups(nextGroups);
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         onLogout();
@@ -97,6 +108,10 @@ export function Workspace({ email, onLogout }: Props) {
     setExercises((prev) => prev.map((item) => (item.id === exercise.id ? exercise : item)));
   }
 
+  async function addGroup(name: string) {
+    setGroups(await api.createGroup(name));
+  }
+
   async function addRoutineItem(item: RoutineItem) {
     if (!selectedTrainee) return;
     replaceTrainee(await api.addRoutineItem(selectedTrainee.id, item));
@@ -121,6 +136,10 @@ export function Workspace({ email, onLogout }: Props) {
     setPendingDelete({ kind: 'trainee', id: trainee.id, name: trainee.name });
   }
 
+  function requestRemoveGroup(group: string) {
+    setPendingDelete({ kind: 'group', name: group });
+  }
+
   async function confirmDelete() {
     if (!pendingDelete) return;
 
@@ -129,7 +148,14 @@ export function Workspace({ email, onLogout }: Props) {
     setActionError('');
 
     try {
-      if (target.kind === 'trainee') {
+      if (target.kind === 'group') {
+        setGroups(await api.deleteGroup(target.name));
+        setExercises((prev) =>
+          prev.map((exercise) =>
+            exercise.group === target.name ? { ...exercise, group: null } : exercise,
+          ),
+        );
+      } else if (target.kind === 'trainee') {
         await api.deleteTrainee(target.id);
         setTrainees((prev) => prev.filter((trainee) => trainee.id !== target.id));
       } else {
@@ -248,9 +274,12 @@ export function Workspace({ email, onLogout }: Props) {
       <ManageExercisesDialog
         open={manageOpen}
         exercises={exercises}
+        groups={groups}
         onAdd={addExercise}
         onUpdate={updateExercise}
         onDelete={requestRemoveExercise}
+        onAddGroup={addGroup}
+        onDeleteGroup={requestRemoveGroup}
         onClose={() => setManageOpen(false)}
       />
 
@@ -269,7 +298,7 @@ export function Workspace({ email, onLogout }: Props) {
       <ConfirmDialog
         open={pendingDelete !== null}
         title="Are you sure?"
-        message={pendingDelete ? `Delete "${pendingDelete.name}"? This can't be undone.` : ''}
+        message={pendingDelete ? deleteMessage(pendingDelete) : ''}
         onConfirm={confirmDelete}
         onCancel={() => setPendingDelete(null)}
       />

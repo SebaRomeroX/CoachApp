@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { loadCoach } from '../lib/coach.js';
 import { HttpError } from '../lib/http-error.js';
 import { parseExerciseCreate, parseRoutineItem, parseTraineeCreate } from '../lib/validate.js';
 import { Exercise } from '../models/Exercise.js';
@@ -23,14 +24,19 @@ router.post('/', async (req, res) => {
     throw new HttpError(409, 'Server already has data');
   }
 
+  const coach = await loadCoach();
+
   const exerciseDocs = exercises.map((item) => ({
     _id: requireId(item, 'exercise'),
-    ...parseExerciseCreate({
-      name: item.name,
-      group: item.group,
-      description: item.description,
-      metric: item.metric,
-    }),
+    ...parseExerciseCreate(
+      {
+        name: item.name,
+        group: item.group,
+        description: item.description,
+        metric: item.metric,
+      },
+      coach.groups,
+    ),
   }));
 
   const exerciseIds = new Set(exerciseDocs.map((doc) => doc._id));

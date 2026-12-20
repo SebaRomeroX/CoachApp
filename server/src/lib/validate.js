@@ -1,6 +1,6 @@
 import { HttpError } from './http-error.js';
+import { DEFAULT_GROUPS } from './groups.js';
 
-export const GROUPS = ['push', 'pull', 'legs', 'core', 'full body'];
 export const METRICS = ['time', 'reps'];
 
 export function assertObject(body) {
@@ -55,11 +55,24 @@ export function parseEmail(value) {
   return email;
 }
 
-export function parseGroup(value) {
+export function parseGroupName(value) {
+  if (typeof value !== 'string') throw new HttpError(400, 'name is required');
+  const name = value.trim().replace(/\s+/g, ' ');
+  if (!name) throw new HttpError(400, 'name is required');
+  if (name.length > 30) throw new HttpError(400, 'name must be 1-30 characters');
+  return name;
+}
+
+export function parseGroup(value, allowedGroups = DEFAULT_GROUPS) {
   if (value === undefined) return undefined;
   if (value === null || value === '') return null;
-  if (!GROUPS.includes(value)) {
-    throw new HttpError(400, `group must be one of: ${GROUPS.join(', ')}`);
+  if (!allowedGroups.includes(value)) {
+    throw new HttpError(
+      400,
+      allowedGroups.length
+        ? `group must be one of: ${allowedGroups.join(', ')}`
+        : 'No exercise groups are defined',
+    );
   }
   return value;
 }
@@ -83,26 +96,26 @@ function parseNumber(value, field, { min, max, integer = false }) {
   return value;
 }
 
-export function parseExerciseCreate(body) {
+export function parseExerciseCreate(body, allowedGroups = DEFAULT_GROUPS) {
   assertObject(body);
   rejectUnknown(body, ['name', 'group', 'description', 'metric']);
 
   return {
     name: parseName(body.name),
-    group: parseGroup(body.group) ?? null,
+    group: parseGroup(body.group, allowedGroups) ?? null,
     description: parseOptionalText(body.description, 'description') ?? null,
     metric: parseMetric(body.metric) ?? 'reps',
   };
 }
 
-export function parseExercisePatch(body) {
+export function parseExercisePatch(body, allowedGroups = DEFAULT_GROUPS) {
   assertObject(body);
   rejectUnknown(body, ['name', 'group', 'description', 'metric']);
   if (Object.keys(body).length === 0) throw new HttpError(400, 'No fields to update');
 
   const patch = {};
   if ('name' in body) patch.name = parseName(body.name);
-  if ('group' in body) patch.group = parseGroup(body.group);
+  if ('group' in body) patch.group = parseGroup(body.group, allowedGroups);
   if ('description' in body) patch.description = parseOptionalText(body.description, 'description');
   if ('metric' in body) patch.metric = parseMetric(body.metric);
   return patch;

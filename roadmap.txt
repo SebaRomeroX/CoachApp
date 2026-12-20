@@ -107,6 +107,9 @@ API
   POST   /api/auth/login          sets httpOnly SameSite=Lax cookie
   POST   /api/auth/logout
   GET    /api/auth/me
+  GET    /api/groups             coach's exercise group names
+  POST   /api/groups             409 on duplicate name
+  DELETE /api/groups/:name       ungroups exercises in that group
   GET    /api/exercises           createdAt desc
   POST   /api/exercises           409 on duplicate name
   PATCH  /api/exercises/:id
@@ -180,6 +183,10 @@ D-016 | 2026-12-02 | ACCEPTED | Exercise.metric ('time' | 'reps', default 'reps'
         routine form preselect the mode for each exercise.
 D-017 | 2026-12-02 | ACCEPTED | One-time POST /api/import from localStorage; server becomes the
         source of truth | Preserves ids and routines; no offline sync in v1.
+D-018 | 2026-12-20 | ACCEPTED | Exercise groups live on the coach document, seeded with the
+        defaults (push, pull, legs, core, full body); the coach can add or remove groups |
+        Exercises store the group name; removing a group ungroups its exercises instead of
+        deleting them. GET/POST/DELETE /api/groups.
 
 Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 
@@ -190,6 +197,11 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 Newest first. One entry per working session: date, what happened, what's next.
 
 2026-12-20
+- Exercise groups are manageable: defaults (push, pull, legs, core, full body) live
+  on the coach document; "Manage groups" in the Manage exercises dialog adds and
+  removes groups (removal asks for confirmation and ungroups affected exercises).
+  Group selects in exercise create/edit use the coach's list. API: /api/groups
+  (GET/POST/DELETE); exercise validation uses the coach's groups.
 - Manage exercises dialog: the new-exercise form is toggled by a "New exercise"
   button; it collapses after adding or Cancel. Starting one closes any inline edit
   and vice versa.
