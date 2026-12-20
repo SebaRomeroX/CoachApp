@@ -464,10 +464,6 @@ button:hover {
   gap: 0.4rem;
 }
 
-.routine-params > select {
-  flex: 0 0 5rem;
-}
-
 .param {
   flex: 1;
   display: flex;

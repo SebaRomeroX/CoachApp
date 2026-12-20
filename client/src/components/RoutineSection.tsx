@@ -272,17 +272,7 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
                 ))}
               </select>
 
-              <div className="routine-params">
-                <select
-                  value={mode}
-                  onChange={(event) => setMode(event.target.value as 'time' | 'reps')}
-                  aria-label="Parameter type"
-                >
-                  <option value="reps">Reps</option>
-                  <option value="time">Time</option>
-                </select>
-                {paramFields}
-              </div>
+              <div className="routine-params">{paramFields}</div>
 
               <div className="routine-actions">
                 <button type="submit" disabled={pending}>

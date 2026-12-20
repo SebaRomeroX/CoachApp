@@ -197,6 +197,8 @@ Newest first. One entry per working session: date, what happened, what's next.
 - Routine item edit form now opens directly under the row being edited; Delete lives
   only inside that form, so routine rows have no inline × button.
 - Routine section got its own darker background (`--routine-bg`), padded and bordered.
+- Routine add form no longer offers a parameter-type select; choosing an exercise
+  uses its default metric.
 
 2026-12-02 (backend iteration, v0.2.0)
 - Built /server with Express + Mongoose only: health, JSON limit, error handler,
