@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { describeRoutineItem } from '../lib/routine';
 import type { Exercise, RoutineItem } from '../types';
 
 interface Props {
@@ -7,14 +8,6 @@ interface Props {
   onAdd: (item: RoutineItem) => Promise<void>;
   onUpdate: (exerciseId: string, item: RoutineItem) => Promise<void>;
   onRemove: (exerciseId: string) => Promise<void>;
-}
-
-function describe(item: RoutineItem): string {
-  if (item.mode === 'time') return `${item.minutes} min`;
-  if (item.reps <= 0 || item.sets <= 0) return 'Set parameters';
-
-  const base = `${item.reps} reps × ${item.sets} sets`;
-  return item.weightKg ? `${base} · ${item.weightKg} kg` : base;
 }
 
 export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }: Props) {
@@ -193,7 +186,7 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
                 <div className="routine-row">
                   <div className="row-main">
                     <span className="row-title">{exercise.name}</span>
-                    <span className="row-meta">{describe(item)}</span>
+                    <span className="row-meta">{describeRoutineItem(item)}</span>
                   </div>
 
                   {!isEditing && (

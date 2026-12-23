@@ -107,9 +107,11 @@ in reps mode); no duplicate exerciseId in a routine; exerciseId must exist; unkn
 fields rejected. PATCH accepts null to clear optionals. JSON exposes id, hides keys.
 
 API
-  POST   /api/auth/login          sets httpOnly SameSite=Lax cookie
+  POST   /api/auth/login          coach login (email + password), sets httpOnly cookie
+  POST   /api/auth/trainee-login  trainee login with DNI only, sets httpOnly cookie
   POST   /api/auth/logout
-  GET    /api/auth/me
+  GET    /api/auth/me             session: role + coach email or trainee id/name
+  GET    /api/me                  trainee's own profile + routine exercises (read-only)
   GET    /api/groups             coach's exercise group names
   POST   /api/groups             409 on duplicate name
   DELETE /api/groups/:name       ungroups exercises in that group
@@ -129,8 +131,10 @@ Trainee mutations return the full updated trainee; exercise mutations return the
 
 Auth
 - scrypt (salt:hash) + HMAC-SHA256 token in an httpOnly, SameSite=Lax cookie, 7 days.
+- Sessions carry a role: coach (email + password) or trainee (DNI only). Coach-only
+  routes reject trainee sessions with 403; /api/me requires a trainee session.
 - `npm run seed` creates the coach from COACH_EMAIL / COACH_PASSWORD if none exists.
-- Login throttle in memory (10 tries / 15 min per IP). No bcrypt, jwt, cors or dotenv.
+- Login throttle in memory (10 tries / 15 min per IP, per role). No bcrypt, jwt, cors or dotenv.
 
 Client swap
 - api.ts (fetch, ApiError), useCollection (load/error/reload), auth gate + LoginScreen.
@@ -196,6 +200,9 @@ D-019 | 2026-12-23 | ACCEPTED | Mobile-first responsive web UI (not a native app
 D-020 | 2026-12-23 | ACCEPTED | DNI is exactly 8 digits, digits only, stored as a string;
         uniqueness via dniKey remains | Leading zeros preserved; one canonical identifier
         format, matching the real DNI length.
+D-021 | 2026-12-23 | ACCEPTED | Trainees sign in with DNI only; sessions carry role
+        (coach | trainee); trainee home is a read-only card with own info + routine |
+        Simplest trainee access; coach endpoints stay coach-only (403 for trainees).
 
 Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 
@@ -206,6 +213,11 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 Newest first. One entry per working session: date, what happened, what's next.
 
 2026-12-23
+- Trainee profile: login screen has Coach/Trainee switch. Trainees sign in with DNI
+  only (POST /api/auth/trainee-login); server issues a role-bearing cookie. Trainee
+  home shows only their own read-only info card + routine (GET /api/me returns own
+  trainee + referenced exercises). Coach endpoints reject trainee sessions with 403;
+  /api/me rejects coach sessions. Logout works for both roles.
 - DNI tightened: exactly 8 digits, digits only (server rejects anything else with
   400, model matches; client strips non-digits, caps at 8, numeric keypad, inline
   error, and duplicate check against loaded trainees). Uniqueness remains enforced
@@ -331,7 +343,7 @@ NEXT (features, vertical slices)
 - [ ] Auth: register + login + protected routes (server + client)
 - [ ] Trainer: create/edit routine, list routines
 - [ ] Trainer: assign routine to student
-- [ ] Student: view assigned routines
+- [x] Student: view assigned routines (DNI login, read-only home)
 - [ ] Student: log a session
 - [ ] Trainer: view student history
 

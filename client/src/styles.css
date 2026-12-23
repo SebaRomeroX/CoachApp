@@ -95,6 +95,30 @@ header p {
   margin: 2rem auto 0;
 }
 
+.login-switch {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.login-switch button {
+  flex: 1;
+}
+
+.trainee-home {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.profile-name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--fg);
+}
+
 .import-panel {
   display: flex;
   flex-direction: column;

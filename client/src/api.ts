@@ -44,18 +44,30 @@ function segment(value: string): string {
   return encodeURIComponent(value);
 }
 
-export interface Session {
-  email: string;
+export type AuthSession =
+  | { role: 'coach'; email: string }
+  | { role: 'trainee'; id: string; name: string };
+
+export interface MyProfile {
+  trainee: Trainee;
+  exercises: Exercise[];
 }
 
 export const api = {
-  me: () => request<Session>('/auth/me'),
+  me: () => request<AuthSession>('/auth/me'),
   login: (email: string, password: string) =>
-    request<Session>('/auth/login', {
+    request<AuthSession>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }),
+  traineeLogin: (dni: string) =>
+    request<AuthSession>('/auth/trainee-login', {
+      method: 'POST',
+      body: JSON.stringify({ dni }),
+    }),
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
+
+  myProfile: () => request<MyProfile>('/me'),
 
   listGroups: () => request<string[]>('/groups'),
   createGroup: (name: string) =>

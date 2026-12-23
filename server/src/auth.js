@@ -38,9 +38,9 @@ export async function verifyPassword(password, stored) {
   return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
 }
 
-export function signToken(subject) {
+export function signToken(subject, role = 'coach') {
   const payload = Buffer.from(
-    JSON.stringify({ sub: subject, exp: Date.now() + TOKEN_TTL_MS }),
+    JSON.stringify({ sub: subject, role, exp: Date.now() + TOKEN_TTL_MS }),
   ).toString('base64url');
   const signature = crypto.createHmac('sha256', secret()).update(payload).digest('base64url');
   return `${payload}.${signature}`;

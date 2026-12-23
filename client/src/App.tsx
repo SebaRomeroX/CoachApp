@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { api } from './api';
+import { api, type AuthSession } from './api';
 import { LoginScreen } from './pages/LoginScreen';
+import { TraineeHome } from './pages/TraineeHome';
 import { Workspace } from './pages/Workspace';
 
 type AuthState =
   | { status: 'loading' }
   | { status: 'anonymous' }
-  | { status: 'authenticated'; email: string };
+  | { status: 'authenticated'; session: AuthSession };
 
 export default function App() {
   const [auth, setAuth] = useState<AuthState>({ status: 'loading' });
@@ -17,7 +18,7 @@ export default function App() {
     api
       .me()
       .then((session) => {
-        if (active) setAuth({ status: 'authenticated', email: session.email });
+        if (active) setAuth({ status: 'authenticated', session });
       })
       .catch(() => {
         if (active) setAuth({ status: 'anonymous' });
@@ -33,8 +34,26 @@ export default function App() {
   }
 
   if (auth.status === 'anonymous') {
-    return <LoginScreen onLogin={(email) => setAuth({ status: 'authenticated', email })} />;
+    return (
+      <LoginScreen
+        onLogin={(session) => setAuth({ status: 'authenticated', session })}
+      />
+    );
   }
 
-  return <Workspace email={auth.email} onLogout={() => setAuth({ status: 'anonymous' })} />;
+  if (auth.session.role === 'trainee') {
+    return (
+      <TraineeHome
+        name={auth.session.name}
+        onLogout={() => setAuth({ status: 'anonymous' })}
+      />
+    );
+  }
+
+  return (
+    <Workspace
+      email={auth.session.email}
+      onLogout={() => setAuth({ status: 'anonymous' })}
+    />
+  );
 }

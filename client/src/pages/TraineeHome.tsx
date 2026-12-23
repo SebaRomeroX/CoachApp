@@ -1,0 +1,118 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ApiError, api } from '../api';
+import { describeRoutineItem } from '../lib/routine';
+import type { Exercise, RoutineItem, Trainee } from '../types';
+
+interface Props {
+  name: string;
+  onLogout: () => void;
+}
+
+export function TraineeHome({ name, onLogout }: Props) {
+  const [trainee, setTrainee] = useState<Trainee | null>(null);
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+
+    try {
+      const profile = await api.myProfile();
+      setTrainee(profile.trainee);
+      setExercises(profile.exercises);
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 401) {
+        onLogout();
+        return;
+      }
+      setError(caught instanceof Error ? caught.message : 'Could not load your profile');
+    } finally {
+      setLoading(false);
+    }
+  }, [onLogout]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function handleLogout() {
+    try {
+      await api.logout();
+    } catch {
+      // The cookie is cleared client-side by the auth gate regardless.
+    }
+    onLogout();
+  }
+
+  const assigned = (trainee?.routine ?? [])
+    .map((item) => ({
+      item,
+      exercise: exercises.find((exercise) => exercise.id === item.exerciseId),
+    }))
+    .filter((entry): entry is { item: RoutineItem; exercise: Exercise } =>
+      Boolean(entry.exercise),
+    );
+
+  return (
+    <>
+      <header className="app-head">
+        <div>
+          <h1>CoachApp</h1>
+          <p>Signed in as {name}.</p>
+        </div>
+        <button type="button" className="ghost small" onClick={handleLogout}>
+          Log out
+        </button>
+      </header>
+
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+
+      <main className="trainee-home">
+        {loading ? (
+          <p className="empty">Loading…</p>
+        ) : trainee ? (
+          <section className="panel" aria-labelledby="trainee-card-heading">
+            <h2 id="trainee-card-heading" className="profile-name">
+              {trainee.name}
+            </h2>
+
+            <div className="details">
+              <p className="detail-line">{trainee.dni}</p>
+              {trainee.email && <p className="detail-line">{trainee.email}</p>}
+              {trainee.notes && <p className="detail-line">{`"${trainee.notes}"`}</p>}
+              <p className="detail-line detail-added">
+                <span className="detail-key">Added</span>{' '}
+                {new Date(trainee.createdAt).toLocaleDateString()}
+              </p>
+            </div>
+
+            <section className="routine" aria-labelledby="trainee-routine-heading">
+              <h3 id="trainee-routine-heading">Routine</h3>
+
+              {assigned.length === 0 ? (
+                <p className="routine-empty">No exercises assigned yet.</p>
+              ) : (
+                <ul className="routine-list read-only">
+                  {assigned.map(({ item, exercise }) => (
+                    <li key={exercise.id}>
+                      <div className="row-main">
+                        <span className="row-title">{exercise.name}</span>
+                        <span className="row-meta">{describeRoutineItem(item)}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </section>
+        ) : null}
+      </main>
+    </>
+  );
+}

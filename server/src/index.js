@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connectDb } from './db.js';
 import { errorHandler, notFound } from './middleware/errors.js';
-import { requireAuth } from './middleware/requireAuth.js';
+import { requireAuth, requireCoach, requireTrainee } from './middleware/requireAuth.js';
 import { Exercise } from './models/Exercise.js';
 import { Trainee } from './models/Trainee.js';
 import { User } from './models/User.js';
@@ -11,6 +11,7 @@ import authRouter from './routes/auth.js';
 import exercisesRouter from './routes/exercises.js';
 import groupsRouter from './routes/groups.js';
 import importRouter from './routes/import.js';
+import meRouter from './routes/me.js';
 import traineesRouter from './routes/trainees.js';
 
 const app = express();
@@ -19,10 +20,11 @@ app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRouter);
-app.use('/api/groups', requireAuth, groupsRouter);
-app.use('/api/exercises', requireAuth, exercisesRouter);
-app.use('/api/trainees', requireAuth, traineesRouter);
-app.use('/api/import', requireAuth, importRouter);
+app.use('/api/me', requireAuth, requireTrainee, meRouter);
+app.use('/api/groups', requireAuth, requireCoach, groupsRouter);
+app.use('/api/exercises', requireAuth, requireCoach, exercisesRouter);
+app.use('/api/trainees', requireAuth, requireCoach, traineesRouter);
+app.use('/api/import', requireAuth, requireCoach, importRouter);
 
 if (process.env.NODE_ENV === 'production') {
   const dirname = path.dirname(fileURLToPath(import.meta.url));
