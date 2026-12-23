@@ -76,6 +76,10 @@ router.delete('/:id/routine/:exerciseId', async (req, res) => {
   trainee.routine = trainee.routine.filter((item) => item.exerciseId !== req.params.exerciseId);
   if (trainee.routine.length === before) throw new HttpError(404, 'Routine item not found');
 
+  trainee.feedback = (trainee.feedback ?? []).filter(
+    (item) => item.exerciseId !== req.params.exerciseId,
+  );
+
   await trainee.save();
   res.json(trainee);
 });

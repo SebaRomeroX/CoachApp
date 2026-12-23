@@ -1,7 +1,9 @@
 import type {
   Exercise,
   ExerciseDraft,
+  ExerciseFeedback,
   ExercisePatch,
+  FeedbackPatch,
   RoutineItem,
   Trainee,
   TraineeDraft,
@@ -68,6 +70,11 @@ export const api = {
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
 
   myProfile: () => request<MyProfile>('/me'),
+  updateFeedback: (exerciseId: string, patch: FeedbackPatch) =>
+    request<ExerciseFeedback>(`/me/feedback/${segment(exerciseId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
 
   listGroups: () => request<string[]>('/groups'),
   createGroup: (name: string) =>

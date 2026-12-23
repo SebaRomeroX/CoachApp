@@ -119,6 +119,65 @@ header p {
   color: var(--fg);
 }
 
+.rating-form {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.45rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--line);
+}
+
+.rating-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.rating-label {
+  min-width: 4.25rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.rating-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.rating-choice {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+.rating-choice.selected {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.rating-note {
+  flex: 1 1 8rem;
+  min-width: 0;
+  padding: 0.45rem 0.55rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--fg);
+  font-size: 0.82rem;
+}
+
+.rating-note:focus {
+  outline: 2px solid var(--fg);
+  outline-offset: 1px;
+}
+
+.rating-status {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
 .import-panel {
   display: flex;
   flex-direction: column;

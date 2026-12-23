@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api } from '../api';
+import { ExerciseFeedbackForm } from '../components/ExerciseFeedbackForm';
 import { describeRoutineItem } from '../lib/routine';
-import type { Exercise, RoutineItem, Trainee } from '../types';
+import type { Exercise, ExerciseFeedback, RoutineItem, Trainee } from '../types';
 
 interface Props {
   name: string;
@@ -13,6 +14,7 @@ export function TraineeHome({ name, onLogout }: Props) {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [ratingId, setRatingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -44,6 +46,16 @@ export function TraineeHome({ name, onLogout }: Props) {
       // The cookie is cleared client-side by the auth gate regardless.
     }
     onLogout();
+  }
+
+  function handleFeedbackSaved(updated: ExerciseFeedback) {
+    setTrainee((prev) => {
+      if (!prev) return prev;
+      const rest = (prev.feedback ?? []).filter(
+        (entry) => entry.exerciseId !== updated.exerciseId,
+      );
+      return { ...prev, feedback: [...rest, updated] };
+    });
   }
 
   const assigned = (trainee?.routine ?? [])
@@ -98,14 +110,40 @@ export function TraineeHome({ name, onLogout }: Props) {
                 <p className="routine-empty">No exercises assigned yet.</p>
               ) : (
                 <ul className="routine-list read-only">
-                  {assigned.map(({ item, exercise }) => (
-                    <li key={exercise.id}>
-                      <div className="row-main">
-                        <span className="row-title">{exercise.name}</span>
-                        <span className="row-meta">{describeRoutineItem(item)}</span>
-                      </div>
-                    </li>
-                  ))}
+                  {assigned.map(({ item, exercise }) => {
+                    const ratingOpen = ratingId === exercise.id;
+                    const current = trainee.feedback?.find(
+                      (entry) => entry.exerciseId === exercise.id,
+                    );
+
+                    return (
+                      <li key={exercise.id}>
+                        <div className="routine-row">
+                          <div className="row-main">
+                            <span className="row-title">{exercise.name}</span>
+                            <span className="row-meta">{describeRoutineItem(item)}</span>
+                          </div>
+                          <button
+                            type="button"
+                            className="link"
+                            onClick={() => setRatingId(ratingOpen ? null : exercise.id)}
+                            aria-expanded={ratingOpen}
+                            aria-label={`Rate ${exercise.name}`}
+                          >
+                            {ratingOpen ? 'Close' : 'Rate'}
+                          </button>
+                        </div>
+
+                        {ratingOpen && (
+                          <ExerciseFeedbackForm
+                            exerciseId={exercise.id}
+                            initial={current}
+                            onSaved={handleFeedbackSaved}
+                          />
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </section>

@@ -4,6 +4,7 @@ import { normalizeDni, normalizeName } from '../src/lib/normalize.js';
 import {
   parseExerciseCreate,
   parseExercisePatch,
+  parseFeedbackPatch,
   parseGroup,
   parseGroupName,
   parseRoutineItem,
@@ -132,6 +133,23 @@ test('routine reps params validate and weight is optional', () => {
   rejects(() => parseRoutineParams({ mode: 'reps', reps: 6 }));
   rejects(() => parseRoutineParams({ mode: 'reps', reps: 6, sets: 3, weightKg: 501 }));
   rejects(() => parseRoutineParams({ mode: 'reps', reps: 6, sets: 3, minutes: 10 }));
+});
+
+test('feedback patch validates like, difficulty and note', () => {
+  assert.deepEqual(parseFeedbackPatch({ like: 'like' }), { like: 'like' });
+  assert.deepEqual(parseFeedbackPatch({ like: null, difficulty: 'hard' }), {
+    like: null,
+    difficulty: 'hard',
+  });
+  assert.deepEqual(parseFeedbackPatch({ note: '  tough on wrists  ' }), {
+    note: 'tough on wrists',
+  });
+  assert.deepEqual(parseFeedbackPatch({ note: '   ' }), { note: null });
+  rejects(() => parseFeedbackPatch({ like: 'love' }));
+  rejects(() => parseFeedbackPatch({ difficulty: 'medium' }));
+  rejects(() => parseFeedbackPatch({ note: 'x'.repeat(501) }));
+  rejects(() => parseFeedbackPatch({ extra: true }));
+  rejects(() => parseFeedbackPatch({}));
 });
 
 test('routine item requires exerciseId and delegates params', () => {

@@ -112,6 +112,7 @@ API
   POST   /api/auth/logout
   GET    /api/auth/me             session: role + coach email or trainee id/name
   GET    /api/me                  trainee's own profile + routine exercises (read-only)
+  PATCH  /api/me/feedback/:exerciseId  auto-save own feedback for a routine exercise
   GET    /api/groups             coach's exercise group names
   POST   /api/groups             409 on duplicate name
   DELETE /api/groups/:name       ungroups exercises in that group
@@ -203,6 +204,10 @@ D-020 | 2026-12-23 | ACCEPTED | DNI is exactly 8 digits, digits only, stored as 
 D-021 | 2026-12-23 | ACCEPTED | Trainees sign in with DNI only; sessions carry role
         (coach | trainee); trainee home is a read-only card with own info + routine |
         Simplest trainee access; coach endpoints stay coach-only (403 for trainees).
+D-022 | 2026-12-23 | ACCEPTED | Per-exercise trainee feedback (like, difficulty, note)
+        is embedded on the trainee keyed by exerciseId and auto-saved with partial
+        PATCHes; no send button | Inline Rate form under each routine row; removed
+        routine items/exercises prune their feedback.
 
 Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 
@@ -213,6 +218,12 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 Newest first. One entry per working session: date, what happened, what's next.
 
 2026-12-23
+- Trainee exercise rating: each routine row has an inline Rate button that opens a
+  form below it with Like (Like/Dislike), Difficulty (Easy/Fine/Hard) and a Note
+  input; no send button — choices patch immediately and the note saves on blur/Enter
+  with subtle Saving/Saved status. Stored on trainee.feedback keyed by exerciseId
+  (PATCH /api/me/feedback/:exerciseId), returned in /api/me, pruned when the routine
+  item or exercise is removed.
 - Trainee home/profile no longer exposes notes: GET /api/me omits notes and the
   trainee card shows only name, DNI, email and added date plus routine. Notes stay
   coach-only.

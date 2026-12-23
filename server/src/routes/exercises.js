@@ -37,6 +37,10 @@ router.delete('/:id', async (req, res) => {
     { 'routine.exerciseId': exercise._id },
     { $pull: { routine: { exerciseId: exercise._id } } },
   );
+  await Trainee.updateMany(
+    { 'feedback.exerciseId': exercise._id },
+    { $pull: { feedback: { exerciseId: exercise._id } } },
+  );
 
   res.status(204).end();
 });

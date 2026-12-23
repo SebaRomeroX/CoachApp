@@ -2,6 +2,8 @@ import { HttpError } from './http-error.js';
 import { DEFAULT_GROUPS } from './groups.js';
 
 export const METRICS = ['time', 'reps'];
+export const FEEDBACK_LIKES = ['like', 'dislike'];
+export const FEEDBACK_DIFFICULTIES = ['easy', 'fine', 'hard'];
 
 export function assertObject(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -145,6 +147,27 @@ export function parseTraineePatch(body) {
   if ('dni' in body) patch.dni = parseDni(body.dni);
   if ('email' in body) patch.email = parseEmail(body.email);
   if ('notes' in body) patch.notes = parseOptionalText(body.notes, 'notes');
+  return patch;
+}
+
+export function parseFeedbackPatch(body) {
+  assertObject(body);
+  rejectUnknown(body, ['like', 'difficulty', 'note']);
+  if (Object.keys(body).length === 0) throw new HttpError(400, 'No fields to update');
+
+  const patch = {};
+  if ('like' in body) {
+    if (body.like === null || body.like === '') patch.like = null;
+    else if (FEEDBACK_LIKES.includes(body.like)) patch.like = body.like;
+    else throw new HttpError(400, 'like must be like, dislike or null');
+  }
+  if ('difficulty' in body) {
+    if (body.difficulty === null || body.difficulty === '') patch.difficulty = null;
+    else if (FEEDBACK_DIFFICULTIES.includes(body.difficulty)) patch.difficulty = body.difficulty;
+    else throw new HttpError(400, 'difficulty must be easy, fine, hard or null');
+  }
+  if ('note' in body) patch.note = parseOptionalText(body.note, 'note');
+
   return patch;
 }
 

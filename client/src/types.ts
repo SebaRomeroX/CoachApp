@@ -8,6 +8,22 @@ export type RoutineItem =
   | { exerciseId: string; mode: 'time'; minutes: number }
   | { exerciseId: string; mode: 'reps'; reps: number; sets: number; weightKg?: number };
 
+export type FeedbackLike = 'like' | 'dislike';
+export type FeedbackDifficulty = 'easy' | 'fine' | 'hard';
+
+export interface ExerciseFeedback {
+  exerciseId: string;
+  like?: FeedbackLike | null;
+  difficulty?: FeedbackDifficulty | null;
+  note?: string | null;
+}
+
+export interface FeedbackPatch {
+  like?: FeedbackLike | null;
+  difficulty?: FeedbackDifficulty | null;
+  note?: string | null;
+}
+
 export interface Trainee {
   id: string;
   name: string;
@@ -15,6 +31,7 @@ export interface Trainee {
   email?: string | null;
   notes?: string | null;
   routine?: RoutineItem[];
+  feedback?: ExerciseFeedback[];
   createdAt: string;
   updatedAt?: string;
 }

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { HttpError } from '../lib/http-error.js';
+import { parseFeedbackPatch } from '../lib/validate.js';
 import { Exercise } from '../models/Exercise.js';
 import { Trainee } from '../models/Trainee.js';
 
@@ -14,6 +15,32 @@ router.get('/', async (req, res) => {
   const exercises = await Exercise.find({ _id: { $in: exerciseIds } });
 
   res.json({ trainee, exercises });
+});
+
+/** Partial auto-save of the signed-in trainee's feedback for one routine exercise. */
+router.patch('/feedback/:exerciseId', async (req, res) => {
+  const trainee = await Trainee.findById(req.user.id).select('-notes');
+  if (!trainee) throw new HttpError(401, 'Not authenticated');
+
+  const { exerciseId } = req.params;
+  if (!trainee.routine.some((item) => item.exerciseId === exerciseId)) {
+    throw new HttpError(404, 'Exercise is not in your routine');
+  }
+
+  const patch = parseFeedbackPatch(req.body);
+  if (!trainee.feedback) trainee.feedback = [];
+
+  let entry = trainee.feedback.find((item) => item.exerciseId === exerciseId);
+  if (!entry) {
+    entry = { exerciseId, like: null, difficulty: null, note: null };
+    trainee.feedback.push(entry);
+    entry = trainee.feedback[trainee.feedback.length - 1];
+  }
+
+  for (const [key, value] of Object.entries(patch)) entry[key] = value;
+
+  await trainee.save();
+  res.json(entry);
 });
 
 export default router;

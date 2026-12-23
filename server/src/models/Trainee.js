@@ -15,6 +15,16 @@ const routineItemSchema = new Schema(
   { _id: false },
 );
 
+const feedbackSchema = new Schema(
+  {
+    exerciseId: { type: String, required: true },
+    like: { type: String, enum: ['like', 'dislike'], default: null },
+    difficulty: { type: String, enum: ['easy', 'fine', 'hard'], default: null },
+    note: { type: String, maxlength: 500, default: null },
+  },
+  { _id: false },
+);
+
 const traineeSchema = new Schema(
   {
     _id: { type: String, default: () => crypto.randomUUID() },
@@ -24,6 +34,7 @@ const traineeSchema = new Schema(
     email: { type: String, default: null, trim: true, maxlength: 200 },
     notes: { type: String, default: null, maxlength: 500 },
     routine: { type: [routineItemSchema], default: [] },
+    feedback: { type: [feedbackSchema], default: [] },
   },
   { timestamps: true },
 );
@@ -49,6 +60,14 @@ traineeSchema.pre('validate', function () {
       }
       if (item.minutes != null) this.invalidate('routine', 'Rep items cannot have minutes');
     }
+  }
+
+  const seenFeedback = new Set();
+  for (const entry of this.feedback ?? []) {
+    if (seenFeedback.has(entry.exerciseId)) {
+      this.invalidate('feedback', 'Feedback contains a duplicate exercise');
+    }
+    seenFeedback.add(entry.exerciseId);
   }
 });
 
