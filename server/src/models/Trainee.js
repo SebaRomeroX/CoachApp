@@ -22,6 +22,7 @@ const messageSchema = new Schema(
     sender: { type: String, enum: ['coach', 'trainee'], required: true },
     text: { type: String, required: true, maxlength: 1000 },
     createdAt: { type: Date, default: Date.now },
+    seenAt: { type: Date, default: null },
   },
   { _id: false },
 );

@@ -130,6 +130,7 @@ API
   POST   /api/trainees/:id/feedback/:exerciseId/seen  coach marks one rating as seen
   GET    /api/trainees/:id/messages   coach reads chat thread
   POST   /api/trainees/:id/messages   coach sends a chat message
+  POST   /api/trainees/:id/messages/seen  coach marks trainee messages seen
   POST   /api/trainees/:id/routine
   PATCH  /api/trainees/:id/routine/:exerciseId
   DELETE /api/trainees/:id/routine/:exerciseId
@@ -227,6 +228,11 @@ D-026 | 2026-12-23 | ACCEPTED | Chat messages ({id, sender, text, createdAt}) ar
         embedded on the trainee; coach and trainee have role-scoped endpoints;
         client polls every 4s | Minimal chat below the routine section on both home
         and coach trainee card, no websockets or extra deps.
+D-027 | 2026-12-23 | ACCEPTED | Chat messages carry seenAt; trainee messages start
+        unseen and are marked seen when the coach selects chat text, focuses the
+        chat input, or closes the trainee dialog | Blue dot on the trainee chip for
+        unseen chat, plus dot on the Chat title inside the dialog; trainee API strips
+        seenAt read receipts.
 
 Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 
@@ -237,6 +243,12 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 Newest first. One entry per working session: date, what happened, what's next.
 
 2026-12-23
+- Coach chat notifications: messages carry seenAt (trainee messages unseen until
+  the coach reads chat). Coach trainee list polls every 4s and shows the blue dot on
+  trainee chips for unseen feedback or chat; inside the trainee dialog the Chat
+  title shows the dot, clearing on selecting chat text/focusing the input or on
+  closing the dialog (POST /api/trainees/:id/messages/seen). Trainee API strips
+  seenAt read receipts.
 - Chat: shared ChatSection below the routine section on the trainee home and in the
   coach trainee card. Messages ({id, sender, text, createdAt}) are embedded on the
   trainee; trainee uses GET/POST /api/me/messages, coach uses

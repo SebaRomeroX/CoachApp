@@ -20,7 +20,7 @@ async function findTrainee(id) {
 }
 
 router.get('/', async (req, res) => {
-  res.json(await Trainee.find().sort({ createdAt: -1 }).select('-messages'));
+  res.json(await Trainee.find().sort({ createdAt: -1 }));
 });
 
 router.post('/', async (req, res) => {
@@ -50,12 +50,29 @@ router.post('/:id/messages', async (req, res) => {
     sender: 'coach',
     text,
     createdAt: new Date(),
+    seenAt: new Date(),
   };
 
   if (!trainee.messages) trainee.messages = [];
   trainee.messages.push(message);
   await trainee.save();
   res.status(201).json(message);
+});
+
+router.post('/:id/messages/seen', async (req, res) => {
+  const trainee = await findTrainee(req.params.id);
+  const now = new Date();
+  let changed = false;
+
+  for (const message of trainee.messages ?? []) {
+    if (message.sender === 'trainee' && !message.seenAt) {
+      message.seenAt = now;
+      changed = true;
+    }
+  }
+
+  if (changed) await trainee.save();
+  res.json(trainee);
 });
 
 router.post('/:id/feedback/:exerciseId/seen', async (req, res) => {

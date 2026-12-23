@@ -1,4 +1,4 @@
-import { hasUnseenFeedback } from '../lib/feedback';
+import { hasUnseenActivity } from '../lib/feedback';
 import type { Trainee } from '../types';
 
 interface Props {
@@ -18,11 +18,11 @@ export function TraineeList({ items, onSelect }: Props) {
           <button type="button" className="row" onClick={() => onSelect(trainee.id)}>
             <span className="row-title-row">
               <span className="row-title">{trainee.name}</span>
-              {hasUnseenFeedback(trainee) && (
+              {hasUnseenActivity(trainee) && (
                 <span
                   className="notification-dot"
-                  aria-label="New exercise feedback"
-                  title="New exercise feedback"
+                  aria-label="New activity from trainee"
+                  title="New activity from trainee"
                 />
               )}
             </span>

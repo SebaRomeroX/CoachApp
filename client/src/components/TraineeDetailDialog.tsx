@@ -12,6 +12,7 @@ interface Props {
   onClose: () => void;
   onDelete: (trainee: Trainee) => void;
   onSave: (id: string, patch: TraineePatch) => Promise<void>;
+  onTraineeUpdated: (trainee: Trainee) => void;
   onMarkFeedbackSeen: (exerciseId: string) => void;
   onAddRoutineItem: (item: RoutineItem) => Promise<void>;
   onUpdateRoutineItem: (exerciseId: string, item: RoutineItem) => Promise<void>;
@@ -25,6 +26,7 @@ export function TraineeDetailDialog({
   onClose,
   onDelete,
   onSave,
+  onTraineeUpdated,
   onMarkFeedbackSeen,
   onAddRoutineItem,
   onUpdateRoutineItem,
@@ -218,6 +220,7 @@ export function TraineeDetailDialog({
               role="coach"
               traineeId={trainee.id}
               initialMessages={trainee.messages ?? []}
+              onTraineeUpdated={onTraineeUpdated}
             />
 
             <div className="dialog-actions dialog-footer">

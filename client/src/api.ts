@@ -127,6 +127,10 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ text }),
     }),
+  markMessagesSeen: (traineeId: string) =>
+    request<Trainee>(`/trainees/${segment(traineeId)}/messages/seen`, {
+      method: 'POST',
+    }),
 
   addRoutineItem: (traineeId: string, item: RoutineItem) =>
     request<Trainee>(`/trainees/${segment(traineeId)}/routine`, {

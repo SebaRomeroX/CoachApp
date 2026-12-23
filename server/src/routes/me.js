@@ -19,6 +19,9 @@ router.get('/', async (req, res) => {
   if (Array.isArray(json.feedback)) {
     json.feedback = json.feedback.map(({ seenAt: _seenAt, ...entry }) => entry);
   }
+  if (Array.isArray(json.messages)) {
+    json.messages = json.messages.map(({ seenAt: _seenAt, ...entry }) => entry);
+  }
 
   res.json({ trainee: json, exercises });
 });
@@ -41,7 +44,8 @@ router.get('/messages', async (req, res) => {
   const trainee = await Trainee.findById(req.user.id).select('messages');
   if (!trainee) throw new HttpError(401, 'Not authenticated');
 
-  res.json(trainee.messages);
+  const json = trainee.toJSON();
+  res.json((json.messages ?? []).map(({ seenAt: _seenAt, ...entry }) => entry));
 });
 
 router.post('/messages', async (req, res) => {
@@ -54,11 +58,14 @@ router.post('/messages', async (req, res) => {
     sender: 'trainee',
     text,
     createdAt: new Date(),
+    seenAt: null,
   };
 
   trainee.messages.push(message);
   await trainee.save();
-  res.status(201).json(message);
+
+  const { seenAt: _seenAt, ...json } = message;
+  res.status(201).json(json);
 });
 
 /** Partial auto-save of the signed-in trainee's feedback for one routine exercise. */

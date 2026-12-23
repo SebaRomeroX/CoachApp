@@ -7,6 +7,7 @@ import { ManageExercisesDialog } from '../components/ManageExercisesDialog';
 import { TraineeDetailDialog } from '../components/TraineeDetailDialog';
 import { TraineeForm } from '../components/TraineeForm';
 import { TraineeList } from '../components/TraineeList';
+import { hasUnseenMessages } from '../lib/feedback';
 import { hasLocalData, readLocalImport } from '../lib/local-import';
 import type {
   Exercise,
@@ -81,6 +82,17 @@ export function Workspace({ email, onLogout }: Props) {
     void reload();
   }, [reload]);
 
+  useEffect(() => {
+    const timer = window.setInterval(async () => {
+      try {
+        setTrainees(await api.listTrainees());
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) onLogout();
+      }
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [onLogout]);
+
   const selectedTrainee = trainees.find((trainee) => trainee.id === selectedTraineeId) ?? null;
   const canImport = !loading && exercises.length === 0 && trainees.length === 0 && hasLocalData(local);
 
@@ -134,6 +146,17 @@ export function Workspace({ email, onLogout }: Props) {
   function requestRemoveTrainee(trainee: Trainee) {
     setSelectedTraineeId(null);
     setPendingDelete({ kind: 'trainee', id: trainee.id, name: trainee.name });
+  }
+
+  function closeTrainee() {
+    const current = selectedTrainee;
+    setSelectedTraineeId(null);
+    if (current && hasUnseenMessages(current)) {
+      api
+        .markMessagesSeen(current.id)
+        .then((updated) => replaceTrainee(updated))
+        .catch(() => {});
+    }
   }
 
   async function markExerciseFeedbackSeen(exerciseId: string) {
@@ -301,9 +324,10 @@ export function Workspace({ email, onLogout }: Props) {
         trainee={selectedTrainee}
         exercises={exercises}
         takenDnis={trainees.map((trainee) => trainee.dni)}
-        onClose={() => setSelectedTraineeId(null)}
+        onClose={closeTrainee}
         onDelete={requestRemoveTrainee}
         onSave={saveTrainee}
+        onTraineeUpdated={replaceTrainee}
         onMarkFeedbackSeen={markExerciseFeedbackSeen}
         onAddRoutineItem={addRoutineItem}
         onUpdateRoutineItem={updateRoutineItem}

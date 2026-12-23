@@ -25,6 +25,7 @@ export interface ChatMessage {
   sender: ChatSender;
   text: string;
   createdAt: string;
+  seenAt?: string | null;
 }
 
 export interface ExerciseFeedback {
