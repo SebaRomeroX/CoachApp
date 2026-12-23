@@ -8,7 +8,7 @@ const router = Router();
 
 /** Read-only profile for the signed-in trainee: own data plus routine exercises. */
 router.get('/', async (req, res) => {
-  const trainee = await Trainee.findById(req.user.id).select('-notes');
+  const trainee = await Trainee.findById(req.user.id).select('-notes -feedbackSeenAt');
   if (!trainee) throw new HttpError(401, 'Not authenticated');
 
   const exerciseIds = [...new Set(trainee.routine.map((item) => item.exerciseId))];
@@ -19,7 +19,7 @@ router.get('/', async (req, res) => {
 
 /** Partial auto-save of the signed-in trainee's feedback for one routine exercise. */
 router.patch('/feedback/:exerciseId', async (req, res) => {
-  const trainee = await Trainee.findById(req.user.id).select('-notes');
+  const trainee = await Trainee.findById(req.user.id).select('-notes -feedbackSeenAt');
   if (!trainee) throw new HttpError(401, 'Not authenticated');
 
   const { exerciseId } = req.params;
@@ -32,12 +32,13 @@ router.patch('/feedback/:exerciseId', async (req, res) => {
 
   let entry = trainee.feedback.find((item) => item.exerciseId === exerciseId);
   if (!entry) {
-    entry = { exerciseId, like: null, difficulty: null, note: null };
+    entry = { exerciseId, like: null, difficulty: null, note: null, updatedAt: new Date() };
     trainee.feedback.push(entry);
     entry = trainee.feedback[trainee.feedback.length - 1];
   }
 
   for (const [key, value] of Object.entries(patch)) entry[key] = value;
+  entry.updatedAt = new Date();
 
   await trainee.save();
   res.json(entry);

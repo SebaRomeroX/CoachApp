@@ -124,6 +124,7 @@ API
   POST   /api/trainees            409 on duplicate DNI
   PATCH  /api/trainees/:id
   DELETE /api/trainees/:id
+  POST   /api/trainees/:id/feedback/seen  coach marks exercise feedback as seen
   POST   /api/trainees/:id/routine
   PATCH  /api/trainees/:id/routine/:exerciseId
   DELETE /api/trainees/:id/routine/:exerciseId
@@ -208,6 +209,9 @@ D-022 | 2026-12-23 | ACCEPTED | Per-exercise trainee feedback (like, difficulty,
         is embedded on the trainee keyed by exerciseId and auto-saved with partial
         PATCHes; no send button | Inline Rate form under each routine row; removed
         routine items/exercises prune their feedback.
+D-023 | 2026-12-23 | ACCEPTED | Feedback entries carry updatedAt; trainee.feedbackSeenAt
+        is set when the coach opens that trainee's card | Drives the blue notification
+        dot on the trainee chip; dots inside the card mark which exercises are rated.
 
 Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 
@@ -218,6 +222,12 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 Newest first. One entry per working session: date, what happened, what's next.
 
 2026-12-23
+- Coach feedback notifications: feedback entries record updatedAt and trainees
+  record feedbackSeenAt (POST /api/trainees/:id/feedback/seen when the coach opens
+  the trainee card). Trainee chips show a blue dot while any rated exercise has
+  newer feedback. Inside the card, rated exercises get a blue dot; opening the
+  routine item's inline edit shows read-only trainee rating (like, difficulty, note)
+  above the parameter inputs.
 - Trainee exercise rating: each routine row has an inline Rate button that opens a
   form below it with Like (Like/Dislike), Difficulty (Easy/Fine/Hard) and a Note
   input; no send button — choices patch immediately and the note saves on blur/Enter

@@ -1,16 +1,29 @@
 import { useState, type FormEvent } from 'react';
+import { hasRating } from '../lib/feedback';
 import { describeRoutineItem } from '../lib/routine';
-import type { Exercise, RoutineItem } from '../types';
+import type { Exercise, ExerciseFeedback, RoutineItem } from '../types';
 
 interface Props {
   exercises: Exercise[];
   routine: RoutineItem[];
+  feedback?: ExerciseFeedback[];
   onAdd: (item: RoutineItem) => Promise<void>;
   onUpdate: (exerciseId: string, item: RoutineItem) => Promise<void>;
   onRemove: (exerciseId: string) => Promise<void>;
 }
 
-export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }: Props) {
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+export function RoutineSection({
+  exercises,
+  routine,
+  feedback = [],
+  onAdd,
+  onUpdate,
+  onRemove,
+}: Props) {
   const [exerciseId, setExerciseId] = useState('');
   const [mode, setMode] = useState<'time' | 'reps'>('reps');
   const [minutes, setMinutes] = useState('');
@@ -180,12 +193,23 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
         <ul className="routine-list">
           {assigned.map(({ item, exercise }) => {
             const isEditing = editingId === exercise.id;
+            const rating = feedback.find((entry) => entry.exerciseId === exercise.id);
+            const rated = hasRating(rating);
 
             return (
               <li key={exercise.id}>
                 <div className="routine-row">
                   <div className="row-main">
-                    <span className="row-title">{exercise.name}</span>
+                    <span className="row-title-row">
+                      <span className="row-title">{exercise.name}</span>
+                      {rated && (
+                        <span
+                          className="notification-dot"
+                          aria-label="Rated by trainee"
+                          title="Rated by trainee"
+                        />
+                      )}
+                    </span>
                     <span className="row-meta">{describeRoutineItem(item)}</span>
                   </div>
 
@@ -203,6 +227,26 @@ export function RoutineSection({ exercises, routine, onAdd, onUpdate, onRemove }
 
                 {isEditing && (
                   <form className="routine-form routine-edit-form" onSubmit={handleSubmit}>
+                    {rated && rating && (
+                      <div className="rating-info" aria-label="Trainee rating">
+                        <span className="rating-info-key">Trainee rating</span>
+                        {(rating.like || rating.difficulty) && (
+                          <p className="rating-info-line">
+                            {[
+                              rating.like && `Like: ${capitalize(rating.like)}`,
+                              rating.difficulty &&
+                                `Difficulty: ${capitalize(rating.difficulty)}`,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </p>
+                        )}
+                        {rating.note && (
+                          <p className="rating-info-note">{`"${rating.note}"`}</p>
+                        )}
+                      </div>
+                    )}
+
                     <div className="routine-params">{paramFields}</div>
 
                     {error && (

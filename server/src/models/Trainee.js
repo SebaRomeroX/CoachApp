@@ -21,6 +21,7 @@ const feedbackSchema = new Schema(
     like: { type: String, enum: ['like', 'dislike'], default: null },
     difficulty: { type: String, enum: ['easy', 'fine', 'hard'], default: null },
     note: { type: String, maxlength: 500, default: null },
+    updatedAt: { type: Date, default: Date.now },
   },
   { _id: false },
 );
@@ -35,6 +36,7 @@ const traineeSchema = new Schema(
     notes: { type: String, default: null, maxlength: 500 },
     routine: { type: [routineItemSchema], default: [] },
     feedback: { type: [feedbackSchema], default: [] },
+    feedbackSeenAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

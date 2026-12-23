@@ -204,6 +204,7 @@ export function TraineeDetailDialog({
             <RoutineSection
               exercises={exercises}
               routine={trainee.routine ?? []}
+              feedback={trainee.feedback ?? []}
               onAdd={onAddRoutineItem}
               onUpdate={onUpdateRoutineItem}
               onRemove={onRemoveRoutineItem}

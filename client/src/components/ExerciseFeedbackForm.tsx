@@ -45,6 +45,7 @@ export function ExerciseFeedbackForm({ exerciseId, initial, onSaved }: Props) {
         like: updated.like ?? null,
         difficulty: updated.difficulty ?? null,
         note: updated.note ?? null,
+        updatedAt: updated.updatedAt ?? null,
       });
       setStatus('saved');
       return true;

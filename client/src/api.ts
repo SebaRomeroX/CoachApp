@@ -103,6 +103,8 @@ export const api = {
     }),
   deleteTrainee: (id: string) =>
     request<void>(`/trainees/${segment(id)}`, { method: 'DELETE' }),
+  markFeedbackSeen: (id: string) =>
+    request<Trainee>(`/trainees/${segment(id)}/feedback/seen`, { method: 'POST' }),
 
   addRoutineItem: (traineeId: string, item: RoutineItem) =>
     request<Trainee>(`/trainees/${segment(traineeId)}/routine`, {

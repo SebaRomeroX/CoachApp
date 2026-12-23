@@ -35,6 +35,13 @@ router.patch('/:id', async (req, res) => {
   res.json(trainee);
 });
 
+router.post('/:id/feedback/seen', async (req, res) => {
+  const trainee = await findTrainee(req.params.id);
+  trainee.feedbackSeenAt = new Date();
+  await trainee.save();
+  res.json(trainee);
+});
+
 router.delete('/:id', async (req, res) => {
   const trainee = await Trainee.findByIdAndDelete(req.params.id);
   if (!trainee) throw new HttpError(404, 'Trainee not found');

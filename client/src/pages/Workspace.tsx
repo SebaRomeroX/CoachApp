@@ -7,6 +7,7 @@ import { ManageExercisesDialog } from '../components/ManageExercisesDialog';
 import { TraineeDetailDialog } from '../components/TraineeDetailDialog';
 import { TraineeForm } from '../components/TraineeForm';
 import { TraineeList } from '../components/TraineeList';
+import { hasUnseenFeedback } from '../lib/feedback';
 import { hasLocalData, readLocalImport } from '../lib/local-import';
 import type {
   Exercise,
@@ -136,6 +137,17 @@ export function Workspace({ email, onLogout }: Props) {
     setPendingDelete({ kind: 'trainee', id: trainee.id, name: trainee.name });
   }
 
+  function openTrainee(id: string) {
+    setSelectedTraineeId(id);
+    const trainee = trainees.find((item) => item.id === id);
+    if (trainee && hasUnseenFeedback(trainee)) {
+      api
+        .markFeedbackSeen(id)
+        .then((updated) => replaceTrainee(updated))
+        .catch(() => {});
+    }
+  }
+
   function requestRemoveGroup(group: string) {
     setPendingDelete({ kind: 'group', name: group });
   }
@@ -248,7 +260,7 @@ export function Workspace({ email, onLogout }: Props) {
           {loading ? (
             <p className="empty">Loading…</p>
           ) : (
-            <TraineeList items={trainees} onSelect={setSelectedTraineeId} />
+            <TraineeList items={trainees} onSelect={openTrainee} />
           )}
         </section>
 
