@@ -35,9 +35,12 @@ router.patch('/:id', async (req, res) => {
   res.json(trainee);
 });
 
-router.post('/:id/feedback/seen', async (req, res) => {
+router.post('/:id/feedback/:exerciseId/seen', async (req, res) => {
   const trainee = await findTrainee(req.params.id);
-  trainee.feedbackSeenAt = new Date();
+  const entry = trainee.feedback.find((item) => item.exerciseId === req.params.exerciseId);
+  if (!entry) throw new HttpError(404, 'Feedback not found');
+
+  entry.seenAt = new Date();
   await trainee.save();
   res.json(trainee);
 });

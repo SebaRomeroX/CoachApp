@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { hasRating } from '../lib/feedback';
+import { hasRating, isUnseenFeedback } from '../lib/feedback';
 import { describeRoutineItem } from '../lib/routine';
 import type { Exercise, ExerciseFeedback, RoutineItem } from '../types';
 
@@ -7,6 +7,7 @@ interface Props {
   exercises: Exercise[];
   routine: RoutineItem[];
   feedback?: ExerciseFeedback[];
+  onMarkFeedbackSeen: (exerciseId: string) => void;
   onAdd: (item: RoutineItem) => Promise<void>;
   onUpdate: (exerciseId: string, item: RoutineItem) => Promise<void>;
   onRemove: (exerciseId: string) => Promise<void>;
@@ -20,6 +21,7 @@ export function RoutineSection({
   exercises,
   routine,
   feedback = [],
+  onMarkFeedbackSeen,
   onAdd,
   onUpdate,
   onRemove,
@@ -59,6 +61,9 @@ export function RoutineSection({
   }
 
   function startEdit(item: RoutineItem) {
+    const rating = feedback.find((entry) => entry.exerciseId === item.exerciseId);
+    if (isUnseenFeedback(rating)) onMarkFeedbackSeen(item.exerciseId);
+
     setEditingId(item.exerciseId);
     setExerciseId(item.exerciseId);
     setMode(item.mode);
@@ -195,6 +200,7 @@ export function RoutineSection({
             const isEditing = editingId === exercise.id;
             const rating = feedback.find((entry) => entry.exerciseId === exercise.id);
             const rated = hasRating(rating);
+            const unseen = isUnseenFeedback(rating);
 
             return (
               <li key={exercise.id}>
@@ -202,11 +208,11 @@ export function RoutineSection({
                   <div className="row-main">
                     <span className="row-title-row">
                       <span className="row-title">{exercise.name}</span>
-                      {rated && (
+                      {unseen && (
                         <span
                           className="notification-dot"
-                          aria-label="Rated by trainee"
-                          title="Rated by trainee"
+                          aria-label="New rating from trainee"
+                          title="New rating from trainee"
                         />
                       )}
                     </span>

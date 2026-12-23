@@ -17,6 +17,7 @@ export interface ExerciseFeedback {
   difficulty?: FeedbackDifficulty | null;
   note?: string | null;
   updatedAt?: string | null;
+  seenAt?: string | null;
 }
 
 export interface FeedbackPatch {
@@ -33,7 +34,6 @@ export interface Trainee {
   notes?: string | null;
   routine?: RoutineItem[];
   feedback?: ExerciseFeedback[];
-  feedbackSeenAt?: string | null;
   createdAt: string;
   updatedAt?: string;
 }

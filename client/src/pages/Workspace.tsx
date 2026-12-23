@@ -7,7 +7,6 @@ import { ManageExercisesDialog } from '../components/ManageExercisesDialog';
 import { TraineeDetailDialog } from '../components/TraineeDetailDialog';
 import { TraineeForm } from '../components/TraineeForm';
 import { TraineeList } from '../components/TraineeList';
-import { hasUnseenFeedback } from '../lib/feedback';
 import { hasLocalData, readLocalImport } from '../lib/local-import';
 import type {
   Exercise,
@@ -137,14 +136,12 @@ export function Workspace({ email, onLogout }: Props) {
     setPendingDelete({ kind: 'trainee', id: trainee.id, name: trainee.name });
   }
 
-  function openTrainee(id: string) {
-    setSelectedTraineeId(id);
-    const trainee = trainees.find((item) => item.id === id);
-    if (trainee && hasUnseenFeedback(trainee)) {
-      api
-        .markFeedbackSeen(id)
-        .then((updated) => replaceTrainee(updated))
-        .catch(() => {});
+  async function markExerciseFeedbackSeen(exerciseId: string) {
+    if (!selectedTrainee) return;
+    try {
+      replaceTrainee(await api.markFeedbackSeen(selectedTrainee.id, exerciseId));
+    } catch {
+      // Leave the dot in place if marking it seen failed.
     }
   }
 
@@ -260,7 +257,7 @@ export function Workspace({ email, onLogout }: Props) {
           {loading ? (
             <p className="empty">Loading…</p>
           ) : (
-            <TraineeList items={trainees} onSelect={openTrainee} />
+            <TraineeList items={trainees} onSelect={setSelectedTraineeId} />
           )}
         </section>
 
@@ -307,6 +304,7 @@ export function Workspace({ email, onLogout }: Props) {
         onClose={() => setSelectedTraineeId(null)}
         onDelete={requestRemoveTrainee}
         onSave={saveTrainee}
+        onMarkFeedbackSeen={markExerciseFeedbackSeen}
         onAddRoutineItem={addRoutineItem}
         onUpdateRoutineItem={updateRoutineItem}
         onRemoveRoutineItem={removeRoutineItem}
