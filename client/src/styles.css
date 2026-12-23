@@ -650,21 +650,6 @@ button:hover {
   font-size: 0.82rem;
 }
 
-.link {
-  flex: none;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  color: var(--muted);
-  font-size: 0.78rem;
-  text-decoration: underline;
-}
-
-.link:hover {
-  color: var(--fg);
-  opacity: 1;
-}
-
 .routine-list .row-main {
   flex: 1;
 }

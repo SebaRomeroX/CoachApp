@@ -222,7 +222,7 @@ export function RoutineSection({
                   {!isEditing && (
                     <button
                       type="button"
-                      className="link"
+                      className="ghost small"
                       onClick={() => startEdit(item)}
                       aria-label={`Edit ${exercise.name}`}
                     >

@@ -344,7 +344,7 @@ export function ManageExercisesDialog({
                 </div>
                 <button
                   type="button"
-                  className="link"
+                  className="ghost small"
                   onClick={() => startEdit(exercise)}
                   aria-label={`Edit ${exercise.name}`}
                 >

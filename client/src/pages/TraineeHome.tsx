@@ -159,7 +159,7 @@ export function TraineeHome({ name, onLogout }: Props) {
                           </div>
                           <button
                             type="button"
-                            className="link"
+                            className="ghost small"
                             onClick={() => handleRateClick(exercise.id)}
                             aria-expanded={ratingOpen}
                             aria-label={`Rate ${exercise.name}`}
