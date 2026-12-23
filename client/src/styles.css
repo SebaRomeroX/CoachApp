@@ -752,6 +752,108 @@ button:hover {
   margin: 0.6rem 0;
 }
 
+.chat {
+  margin: 1.25rem 0 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.chat h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.chat-messages {
+  max-height: 16rem;
+  overflow-y: auto;
+  margin-bottom: 0.6rem;
+}
+
+.chat-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.chat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.chat-message {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  max-width: 85%;
+}
+
+.chat-message.own {
+  justify-self: end;
+  align-items: flex-end;
+}
+
+.chat-message.other {
+  justify-self: start;
+  align-items: flex-start;
+}
+
+.chat-bubble {
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.chat-message.own .chat-bubble {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.chat-message.other .chat-bubble {
+  background: var(--routine-bg);
+  border: 1px solid var(--line);
+}
+
+.chat-time {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.chat-form {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0.55rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--fg);
+  font-size: 0.82rem;
+}
+
+.chat-form input:focus {
+  outline: 2px solid var(--fg);
+  outline-offset: 1px;
+}
+
+.chat-form button {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.82rem;
+}
+
 button:disabled {
   opacity: 0.5;
   cursor: default;

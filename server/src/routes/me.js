@@ -1,6 +1,7 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import { HttpError } from '../lib/http-error.js';
-import { parseFeedbackPatch } from '../lib/validate.js';
+import { parseFeedbackPatch, parseMessageCreate } from '../lib/validate.js';
 import { Exercise } from '../models/Exercise.js';
 import { Trainee } from '../models/Trainee.js';
 
@@ -33,6 +34,31 @@ router.post('/routine/:exerciseId/seen', async (req, res) => {
   item.unseen = false;
   await trainee.save();
   res.json({ exerciseId: item.exerciseId, unseen: false });
+});
+
+/** Messages between the signed-in trainee and the coach. */
+router.get('/messages', async (req, res) => {
+  const trainee = await Trainee.findById(req.user.id).select('messages');
+  if (!trainee) throw new HttpError(401, 'Not authenticated');
+
+  res.json(trainee.messages);
+});
+
+router.post('/messages', async (req, res) => {
+  const trainee = await Trainee.findById(req.user.id).select('-notes');
+  if (!trainee) throw new HttpError(401, 'Not authenticated');
+
+  const text = parseMessageCreate(req.body);
+  const message = {
+    id: crypto.randomUUID(),
+    sender: 'trainee',
+    text,
+    createdAt: new Date(),
+  };
+
+  trainee.messages.push(message);
+  await trainee.save();
+  res.status(201).json(message);
 });
 
 /** Partial auto-save of the signed-in trainee's feedback for one routine exercise. */

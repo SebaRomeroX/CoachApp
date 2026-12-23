@@ -114,6 +114,8 @@ API
   GET    /api/me                  trainee's own profile + routine exercises (read-only)
   PATCH  /api/me/feedback/:exerciseId  auto-save own feedback for a routine exercise
   POST   /api/me/routine/:exerciseId/seen  trainee opens Rate: clear routine update dot
+  GET    /api/me/messages         trainee's chat thread with the coach
+  POST   /api/me/messages         trainee sends a chat message
   GET    /api/groups             coach's exercise group names
   POST   /api/groups             409 on duplicate name
   DELETE /api/groups/:name       ungroups exercises in that group
@@ -126,6 +128,8 @@ API
   PATCH  /api/trainees/:id
   DELETE /api/trainees/:id
   POST   /api/trainees/:id/feedback/:exerciseId/seen  coach marks one rating as seen
+  GET    /api/trainees/:id/messages   coach reads chat thread
+  POST   /api/trainees/:id/messages   coach sends a chat message
   POST   /api/trainees/:id/routine
   PATCH  /api/trainees/:id/routine/:exerciseId
   DELETE /api/trainees/:id/routine/:exerciseId
@@ -219,6 +223,10 @@ D-025 | 2026-12-23 | ACCEPTED | Routine items carry unseen; coach add/update set
         true, trainee opening Rate marks it seen (POST /api/me/routine/:id/seen) |
         Trainee sees the same notification dot on updated routine exercises until
         they open Rate.
+D-026 | 2026-12-23 | ACCEPTED | Chat messages ({id, sender, text, createdAt}) are
+        embedded on the trainee; coach and trainee have role-scoped endpoints;
+        client polls every 4s | Minimal chat below the routine section on both home
+        and coach trainee card, no websockets or extra deps.
 
 Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 
@@ -229,6 +237,11 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 Newest first. One entry per working session: date, what happened, what's next.
 
 2026-12-23
+- Chat: shared ChatSection below the routine section on the trainee home and in the
+  coach trainee card. Messages ({id, sender, text, createdAt}) are embedded on the
+  trainee; trainee uses GET/POST /api/me/messages, coach uses
+  GET/POST /api/trainees/:id/messages. Text validated (1-1000), bubbles align by
+  sender, client polls every 4s; trainee sees no notes.
 - Trainee routine update dots: routine items carry unseen (set true when the coach
   adds or updates that exercise); trainee sees the blue dot on the exercise row and
   it clears when opening Rate (POST /api/me/routine/:exerciseId/seen, optimistic).

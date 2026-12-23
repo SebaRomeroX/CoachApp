@@ -16,6 +16,16 @@ const routineItemSchema = new Schema(
   { _id: false },
 );
 
+const messageSchema = new Schema(
+  {
+    id: { type: String, required: true, default: () => crypto.randomUUID() },
+    sender: { type: String, enum: ['coach', 'trainee'], required: true },
+    text: { type: String, required: true, maxlength: 1000 },
+    createdAt: { type: Date, default: Date.now },
+  },
+  { _id: false },
+);
+
 const feedbackSchema = new Schema(
   {
     exerciseId: { type: String, required: true },
@@ -38,6 +48,7 @@ const traineeSchema = new Schema(
     notes: { type: String, default: null, maxlength: 500 },
     routine: { type: [routineItemSchema], default: [] },
     feedback: { type: [feedbackSchema], default: [] },
+    messages: { type: [messageSchema], default: [] },
   },
   { timestamps: true },
 );

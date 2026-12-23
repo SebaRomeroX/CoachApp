@@ -5,6 +5,7 @@ import {
   parseExerciseCreate,
   parseExercisePatch,
   parseFeedbackPatch,
+  parseMessageCreate,
   parseGroup,
   parseGroupName,
   parseRoutineItem,
@@ -133,6 +134,14 @@ test('routine reps params validate and weight is optional', () => {
   rejects(() => parseRoutineParams({ mode: 'reps', reps: 6 }));
   rejects(() => parseRoutineParams({ mode: 'reps', reps: 6, sets: 3, weightKg: 501 }));
   rejects(() => parseRoutineParams({ mode: 'reps', reps: 6, sets: 3, minutes: 10 }));
+});
+
+test('message create validates text', () => {
+  assert.equal(parseMessageCreate({ text: '  hello coach  ' }), 'hello coach');
+  rejects(() => parseMessageCreate({ text: '   ' }));
+  rejects(() => parseMessageCreate({ text: 'x'.repeat(1001) }));
+  rejects(() => parseMessageCreate({ text: 'hi', extra: true }));
+  rejects(() => parseMessageCreate({ text: 123 }));
 });
 
 test('feedback patch validates like, difficulty and note', () => {

@@ -1,4 +1,5 @@
 import type {
+  ChatMessage,
   Exercise,
   ExerciseDraft,
   ExerciseFeedback,
@@ -80,6 +81,12 @@ export const api = {
       `/me/routine/${segment(exerciseId)}/seen`,
       { method: 'POST' },
     ),
+  listMyMessages: () => request<ChatMessage[]>('/me/messages'),
+  sendMyMessage: (text: string) =>
+    request<ChatMessage>('/me/messages', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    }),
 
   listGroups: () => request<string[]>('/groups'),
   createGroup: (name: string) =>
@@ -113,6 +120,13 @@ export const api = {
       `/trainees/${segment(traineeId)}/feedback/${segment(exerciseId)}/seen`,
       { method: 'POST' },
     ),
+  listMessages: (traineeId: string) =>
+    request<ChatMessage[]>(`/trainees/${segment(traineeId)}/messages`),
+  sendMessage: (traineeId: string, text: string) =>
+    request<ChatMessage>(`/trainees/${segment(traineeId)}/messages`, {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    }),
 
   addRoutineItem: (traineeId: string, item: RoutineItem) =>
     request<Trainee>(`/trainees/${segment(traineeId)}/routine`, {

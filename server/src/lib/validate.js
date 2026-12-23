@@ -2,6 +2,7 @@ import { HttpError } from './http-error.js';
 import { DEFAULT_GROUPS } from './groups.js';
 
 export const METRICS = ['time', 'reps'];
+export const MESSAGE_SENDERS = ['coach', 'trainee'];
 export const FEEDBACK_LIKES = ['like', 'dislike'];
 export const FEEDBACK_DIFFICULTIES = ['easy', 'fine', 'hard'];
 
@@ -148,6 +149,14 @@ export function parseTraineePatch(body) {
   if ('email' in body) patch.email = parseEmail(body.email);
   if ('notes' in body) patch.notes = parseOptionalText(body.notes, 'notes');
   return patch;
+}
+
+export function parseMessageCreate(body) {
+  assertObject(body);
+  rejectUnknown(body, ['text']);
+  const text = requiredString(body.text, 'text');
+  if (text.length > 1000) throw new HttpError(400, 'text must be at most 1000 characters');
+  return text;
 }
 
 export function parseFeedbackPatch(body) {

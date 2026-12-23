@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { cleanDni, isValidDni } from '../lib/dni';
 import { useDialog } from '../lib/useDialog';
 import type { Exercise, RoutineItem, Trainee, TraineePatch } from '../types';
+import { ChatSection } from './ChatSection';
 import { RoutineSection } from './RoutineSection';
 
 interface Props {
@@ -211,6 +212,12 @@ export function TraineeDetailDialog({
               onAdd={onAddRoutineItem}
               onUpdate={onUpdateRoutineItem}
               onRemove={onRemoveRoutineItem}
+            />
+
+            <ChatSection
+              role="coach"
+              traineeId={trainee.id}
+              initialMessages={trainee.messages ?? []}
             />
 
             <div className="dialog-actions dialog-footer">

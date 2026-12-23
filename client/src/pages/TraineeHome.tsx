@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api } from '../api';
+import { ChatSection } from '../components/ChatSection';
 import { ExerciseFeedbackForm } from '../components/ExerciseFeedbackForm';
 import { describeRoutineItem } from '../lib/routine';
 import type { Exercise, ExerciseFeedback, RoutineItem, Trainee } from '../types';
@@ -180,6 +181,11 @@ export function TraineeHome({ name, onLogout }: Props) {
                 </ul>
               )}
             </section>
+
+            <ChatSection
+              role="trainee"
+              initialMessages={trainee.messages ?? []}
+            />
           </section>
         ) : null}
       </main>

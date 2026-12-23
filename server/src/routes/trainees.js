@@ -1,6 +1,8 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import { HttpError } from '../lib/http-error.js';
 import {
+  parseMessageCreate,
   parseRoutineItem,
   parseRoutineParams,
   parseTraineeCreate,
@@ -18,7 +20,7 @@ async function findTrainee(id) {
 }
 
 router.get('/', async (req, res) => {
-  res.json(await Trainee.find().sort({ createdAt: -1 }));
+  res.json(await Trainee.find().sort({ createdAt: -1 }).select('-messages'));
 });
 
 router.post('/', async (req, res) => {
@@ -33,6 +35,27 @@ router.patch('/:id', async (req, res) => {
 
   await trainee.save();
   res.json(trainee);
+});
+
+router.get('/:id/messages', async (req, res) => {
+  const trainee = await findTrainee(req.params.id);
+  res.json(trainee.messages ?? []);
+});
+
+router.post('/:id/messages', async (req, res) => {
+  const trainee = await findTrainee(req.params.id);
+  const text = parseMessageCreate(req.body);
+  const message = {
+    id: crypto.randomUUID(),
+    sender: 'coach',
+    text,
+    createdAt: new Date(),
+  };
+
+  if (!trainee.messages) trainee.messages = [];
+  trainee.messages.push(message);
+  await trainee.save();
+  res.status(201).json(message);
 });
 
 router.post('/:id/feedback/:exerciseId/seen', async (req, res) => {

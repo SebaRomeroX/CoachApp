@@ -18,6 +18,15 @@ export type RoutineItem =
 export type FeedbackLike = 'like' | 'dislike';
 export type FeedbackDifficulty = 'easy' | 'fine' | 'hard';
 
+export type ChatSender = 'coach' | 'trainee';
+
+export interface ChatMessage {
+  id: string;
+  sender: ChatSender;
+  text: string;
+  createdAt: string;
+}
+
 export interface ExerciseFeedback {
   exerciseId: string;
   like?: FeedbackLike | null;
@@ -41,6 +50,7 @@ export interface Trainee {
   notes?: string | null;
   routine?: RoutineItem[];
   feedback?: ExerciseFeedback[];
+  messages?: ChatMessage[];
   createdAt: string;
   updatedAt?: string;
 }
