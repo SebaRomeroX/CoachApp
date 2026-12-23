@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { cleanDni, isValidDni } from '../lib/dni';
 import { useDialog } from '../lib/useDialog';
 import type { Exercise, RoutineItem, Trainee, TraineePatch } from '../types';
 import { RoutineSection } from './RoutineSection';
@@ -6,6 +7,7 @@ import { RoutineSection } from './RoutineSection';
 interface Props {
   trainee: Trainee | null;
   exercises: Exercise[];
+  takenDnis: string[];
   onClose: () => void;
   onDelete: (trainee: Trainee) => void;
   onSave: (id: string, patch: TraineePatch) => Promise<void>;
@@ -17,6 +19,7 @@ interface Props {
 export function TraineeDetailDialog({
   trainee,
   exercises,
+  takenDnis,
   onClose,
   onDelete,
   onSave,
@@ -48,7 +51,16 @@ export function TraineeDetailDialog({
 
     const trimmedName = name.trim();
     const trimmedDni = dni.trim();
-    if (!trimmedName || !trimmedDni) return;
+    if (!trimmedName) return;
+
+    if (!isValidDni(trimmedDni)) {
+      setError('DNI must be exactly 8 digits.');
+      return;
+    }
+    if (takenDnis.some((other) => other !== trainee.dni && other === trimmedDni)) {
+      setError('A trainee with that DNI already exists.');
+      return;
+    }
 
     const trimmedEmail = email.trim();
     const trimmedNotes = notes.trim();
@@ -107,7 +119,14 @@ export function TraineeDetailDialog({
               <span>DNI</span>
               <input
                 value={dni}
-                onChange={(event) => setDni(event.target.value)}
+                onChange={(event) => {
+                  setDni(cleanDni(event.target.value));
+                  if (error) setError('');
+                }}
+                inputMode="numeric"
+                pattern="[0-9]{8}"
+                title="8 digits"
+                maxLength={8}
                 autoComplete="off"
                 required
               />

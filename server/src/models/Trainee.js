@@ -19,7 +19,7 @@ const traineeSchema = new Schema(
   {
     _id: { type: String, default: () => crypto.randomUUID() },
     name: { type: String, required: true, trim: true, maxlength: 80 },
-    dni: { type: String, required: true, trim: true, maxlength: 20 },
+    dni: { type: String, required: true, trim: true, maxlength: 8, match: /^\d{8}$/ },
     dniKey: { type: String, required: true, unique: true },
     email: { type: String, default: null, trim: true, maxlength: 200 },
     notes: { type: String, default: null, maxlength: 500 },

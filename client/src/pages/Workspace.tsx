@@ -268,7 +268,11 @@ export function Workspace({ email, onLogout }: Props) {
       </main>
 
       <Dialog open={formOpen} title="New trainee" onClose={() => setFormOpen(false)}>
-        <TraineeForm onAdd={addTrainee} onCancel={() => setFormOpen(false)} />
+        <TraineeForm
+          onAdd={addTrainee}
+          onCancel={() => setFormOpen(false)}
+          takenDnis={trainees.map((trainee) => trainee.dni)}
+        />
       </Dialog>
 
       <ManageExercisesDialog
@@ -287,6 +291,7 @@ export function Workspace({ email, onLogout }: Props) {
         key={selectedTrainee?.id ?? 'none'}
         trainee={selectedTrainee}
         exercises={exercises}
+        takenDnis={trainees.map((trainee) => trainee.dni)}
         onClose={() => setSelectedTraineeId(null)}
         onDelete={requestRemoveTrainee}
         onSave={saveTrainee}

@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react';
+import { cleanDni, isValidDni } from '../lib/dni';
 import type { TraineeDraft } from '../types';
 
 interface Props {
   onAdd: (draft: TraineeDraft) => Promise<void>;
   onCancel: () => void;
+  takenDnis: string[];
 }
 
-export function TraineeForm({ onAdd, onCancel }: Props) {
+export function TraineeForm({ onAdd, onCancel, takenDnis }: Props) {
   const [name, setName] = useState('');
   const [dni, setDni] = useState('');
   const [email, setEmail] = useState('');
@@ -20,7 +22,16 @@ export function TraineeForm({ onAdd, onCancel }: Props) {
 
     const trimmedName = name.trim();
     const trimmedDni = dni.trim();
-    if (!trimmedName || !trimmedDni) return;
+    if (!trimmedName) return;
+
+    if (!isValidDni(trimmedDni)) {
+      setError('DNI must be exactly 8 digits.');
+      return;
+    }
+    if (takenDnis.includes(trimmedDni)) {
+      setError('A trainee with that DNI already exists.');
+      return;
+    }
 
     const trimmedEmail = email.trim();
     const trimmedNotes = notes.trim();
@@ -63,7 +74,14 @@ export function TraineeForm({ onAdd, onCancel }: Props) {
         <span>DNI</span>
         <input
           value={dni}
-          onChange={(event) => setDni(event.target.value)}
+          onChange={(event) => {
+            setDni(cleanDni(event.target.value));
+            if (error) setError('');
+          }}
+          inputMode="numeric"
+          pattern="[0-9]{8}"
+          title="8 digits"
+          maxLength={8}
           autoComplete="off"
           required
         />

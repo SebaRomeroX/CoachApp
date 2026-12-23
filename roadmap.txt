@@ -101,8 +101,8 @@ Models
 - Trainee  { _id uuid, name, dni, dniKey unique, email?, notes?,
              routine: [{ exerciseId, mode, minutes? | reps?, sets?, weightKg? }], timestamps }
 
-Rules enforced server-side: name 1-80; description/notes <= 500; group enum; routine
-mode-specific numbers (minutes 1-600, reps 1-100, sets 1-50, weight 0-500, weight only
+Rules enforced server-side: name 1-80; DNI exactly 8 digits (string, digits only);
+description/notes <= 500; group in the coach's list; routine mode-specific numbers (minutes 1-600, reps 1-100, sets 1-50, weight 0-500, weight only
 in reps mode); no duplicate exerciseId in a routine; exerciseId must exist; unknown
 fields rejected. PATCH accepts null to clear optionals. JSON exposes id, hides keys.
 
@@ -193,6 +193,9 @@ D-018 | 2026-12-20 | ACCEPTED | Exercise groups live on the coach document, seed
 D-019 | 2026-12-23 | ACCEPTED | Mobile-first responsive web UI (not a native app): base CSS is
         the phone layout, `min-width` media queries enhance for wider screens | Coach works
         from a phone; ensures no overflow at 320px, readable dialogs and touch-friendly rows.
+D-020 | 2026-12-23 | ACCEPTED | DNI is exactly 8 digits, digits only, stored as a string;
+        uniqueness via dniKey remains | Leading zeros preserved; one canonical identifier
+        format, matching the real DNI length.
 
 Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 
@@ -203,6 +206,11 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 Newest first. One entry per working session: date, what happened, what's next.
 
 2026-12-23
+- DNI tightened: exactly 8 digits, digits only (server rejects anything else with
+  400, model matches; client strips non-digits, caps at 8, numeric keypad, inline
+  error, and duplicate check against loaded trainees). Uniqueness remains enforced
+  by the unique dniKey index (409 "A trainee with that DNI already exists.").
+  Note: pre-existing trainees with legacy DNI formats must be corrected on edit.
 - Mobile-first made explicit in project guidance (Principle + D-019) and CSS:
   base rules are the phone layout, `@media (min-width: 640px)` widens. Panels stack
   in one column below 640px, tighter page/panel/dialog padding on phones, import

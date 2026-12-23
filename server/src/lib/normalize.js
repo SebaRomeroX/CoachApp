@@ -3,5 +3,5 @@ export function normalizeName(value) {
 }
 
 export function normalizeDni(value) {
-  return value.trim().toUpperCase();
+  return value.trim();
 }

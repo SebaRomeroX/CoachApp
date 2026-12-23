@@ -28,9 +28,11 @@ export function parseName(value, field = 'name') {
   return name;
 }
 
+const DNI_PATTERN = /^\d{8}$/;
+
 export function parseDni(value) {
   const dni = requiredString(value, 'dni');
-  if (dni.length > 20) throw new HttpError(400, 'dni must be 1-20 characters');
+  if (!DNI_PATTERN.test(dni)) throw new HttpError(400, 'dni must be exactly 8 digits');
   return dni;
 }
 

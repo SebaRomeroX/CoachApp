@@ -20,8 +20,8 @@ test('normalizeName trims, collapses spaces and lowercases', () => {
   assert.equal(normalizeName('  Push   Up '), 'push up');
 });
 
-test('normalizeDni trims and uppercases', () => {
-  assert.equal(normalizeDni(' ab 12 '), 'AB 12');
+test('normalizeDni trims', () => {
+  assert.equal(normalizeDni(' 12345678 '), '12345678');
 });
 
 test('exercise create fills defaults', () => {
@@ -76,18 +76,27 @@ test('group validation uses the coach list when provided', () => {
 });
 
 test('trainee create trims and defaults optionals', () => {
-  assert.deepEqual(parseTraineeCreate({ name: 'Ada', dni: ' 123 ' }), {
+  assert.deepEqual(parseTraineeCreate({ name: 'Ada', dni: ' 12345678 ' }), {
     name: 'Ada',
-    dni: '123',
+    dni: '12345678',
     email: null,
     notes: null,
   });
 });
 
+test('dni must be exactly 8 digits', () => {
+  for (const dni of ['1234567', '123456789', '1234567a', '1234 678', '', '  ', 'abcdefgh']) {
+    rejects(() => parseTraineeCreate({ name: 'Ada', dni }));
+  }
+  rejects(() => parseTraineeCreate({ name: 'Ada', dni: 12345678 }));
+  rejects(() => parseTraineePatch({ dni: '1234-567' }));
+  assert.equal(parseTraineePatch({ dni: '01234567' }).dni, '01234567');
+});
+
 test('trainee create validates email and text limits', () => {
-  rejects(() => parseTraineeCreate({ name: 'Ada', dni: '1', email: 'nope' }));
-  rejects(() => parseTraineeCreate({ name: 'Ada', dni: '1', notes: 'x'.repeat(501) }));
-  rejects(() => parseTraineeCreate({ name: 'Ada', dni: '1', routine: [] }));
+  rejects(() => parseTraineeCreate({ name: 'Ada', dni: '12345678', email: 'nope' }));
+  rejects(() => parseTraineeCreate({ name: 'Ada', dni: '12345678', notes: 'x'.repeat(501) }));
+  rejects(() => parseTraineeCreate({ name: 'Ada', dni: '12345678', routine: [] }));
 });
 
 test('trainee patch accepts null to clear optionals', () => {
