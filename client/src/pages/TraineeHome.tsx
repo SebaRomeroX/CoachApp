@@ -58,6 +58,30 @@ export function TraineeHome({ name, onLogout }: Props) {
     });
   }
 
+  function handleRateClick(exerciseId: string) {
+    if (ratingId === exerciseId) {
+      setRatingId(null);
+      return;
+    }
+
+    setRatingId(exerciseId);
+
+    const item = trainee?.routine?.find((entry) => entry.exerciseId === exerciseId);
+    if (item?.unseen) {
+      setTrainee((prev) =>
+        prev
+          ? {
+              ...prev,
+              routine: (prev.routine ?? []).map((entry) =>
+                entry.exerciseId === exerciseId ? { ...entry, unseen: false } : entry,
+              ),
+            }
+          : prev,
+      );
+      api.markRoutineSeen(exerciseId).catch(() => {});
+    }
+  }
+
   const assigned = (trainee?.routine ?? [])
     .map((item) => ({
       item,
@@ -120,13 +144,22 @@ export function TraineeHome({ name, onLogout }: Props) {
                       <li key={exercise.id}>
                         <div className="routine-row">
                           <div className="row-main">
-                            <span className="row-title">{exercise.name}</span>
+                            <span className="row-title-row">
+                              <span className="row-title">{exercise.name}</span>
+                              {item.unseen && (
+                                <span
+                                  className="notification-dot"
+                                  aria-label="Routine updated"
+                                  title="Routine updated"
+                                />
+                              )}
+                            </span>
                             <span className="row-meta">{describeRoutineItem(item)}</span>
                           </div>
                           <button
                             type="button"
                             className="link"
-                            onClick={() => setRatingId(ratingOpen ? null : exercise.id)}
+                            onClick={() => handleRateClick(exercise.id)}
                             aria-expanded={ratingOpen}
                             aria-label={`Rate ${exercise.name}`}
                           >

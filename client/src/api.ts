@@ -75,6 +75,11 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify(patch),
     }),
+  markRoutineSeen: (exerciseId: string) =>
+    request<{ exerciseId: string; unseen: boolean }>(
+      `/me/routine/${segment(exerciseId)}/seen`,
+      { method: 'POST' },
+    ),
 
   listGroups: () => request<string[]>('/groups'),
   createGroup: (name: string) =>

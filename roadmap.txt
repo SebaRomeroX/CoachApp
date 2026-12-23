@@ -113,6 +113,7 @@ API
   GET    /api/auth/me             session: role + coach email or trainee id/name
   GET    /api/me                  trainee's own profile + routine exercises (read-only)
   PATCH  /api/me/feedback/:exerciseId  auto-save own feedback for a routine exercise
+  POST   /api/me/routine/:exerciseId/seen  trainee opens Rate: clear routine update dot
   GET    /api/groups             coach's exercise group names
   POST   /api/groups             409 on duplicate name
   DELETE /api/groups/:name       ungroups exercises in that group
@@ -214,6 +215,10 @@ D-024 | 2026-12-23 | ACCEPTED | Each feedback entry has updatedAt and seenAt. Tr
         edits reset seenAt to null; coach opening that exercise's edit marks it seen |
         Blue dots on trainee chip and rated exercise rows clear per exercise on edit
         and return on the next trainee rating change.
+D-025 | 2026-12-23 | ACCEPTED | Routine items carry unseen; coach add/update sets it
+        true, trainee opening Rate marks it seen (POST /api/me/routine/:id/seen) |
+        Trainee sees the same notification dot on updated routine exercises until
+        they open Rate.
 
 Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 
@@ -224,6 +229,9 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 Newest first. One entry per working session: date, what happened, what's next.
 
 2026-12-23
+- Trainee routine update dots: routine items carry unseen (set true when the coach
+  adds or updates that exercise); trainee sees the blue dot on the exercise row and
+  it clears when opening Rate (POST /api/me/routine/:exerciseId/seen, optimistic).
 - Feedback notifications are per exercise: feedback entries track seenAt, reset to
   null on every trainee rating change; opening an exercise's edit marks that entry
   seen (POST /api/trainees/:id/feedback/:exerciseId/seen). The exercise's blue dot

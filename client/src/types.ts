@@ -5,8 +5,15 @@ export const METRICS = ['time', 'reps'] as const;
 export type Metric = (typeof METRICS)[number];
 
 export type RoutineItem =
-  | { exerciseId: string; mode: 'time'; minutes: number }
-  | { exerciseId: string; mode: 'reps'; reps: number; sets: number; weightKg?: number };
+  | { exerciseId: string; mode: 'time'; minutes: number; unseen?: boolean }
+  | {
+      exerciseId: string;
+      mode: 'reps';
+      reps: number;
+      sets: number;
+      weightKg?: number;
+      unseen?: boolean;
+    };
 
 export type FeedbackLike = 'like' | 'dislike';
 export type FeedbackDifficulty = 'easy' | 'fine' | 'hard';

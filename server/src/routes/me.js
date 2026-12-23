@@ -22,6 +22,19 @@ router.get('/', async (req, res) => {
   res.json({ trainee: json, exercises });
 });
 
+/** Trainee opened Rate for a routine exercise: clear its update dot. */
+router.post('/routine/:exerciseId/seen', async (req, res) => {
+  const trainee = await Trainee.findById(req.user.id).select('-notes');
+  if (!trainee) throw new HttpError(401, 'Not authenticated');
+
+  const item = trainee.routine.find((entry) => entry.exerciseId === req.params.exerciseId);
+  if (!item) throw new HttpError(404, 'Exercise is not in your routine');
+
+  item.unseen = false;
+  await trainee.save();
+  res.json({ exerciseId: item.exerciseId, unseen: false });
+});
+
 /** Partial auto-save of the signed-in trainee's feedback for one routine exercise. */
 router.patch('/feedback/:exerciseId', async (req, res) => {
   const trainee = await Trainee.findById(req.user.id).select('-notes');

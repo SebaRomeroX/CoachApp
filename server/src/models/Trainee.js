@@ -11,6 +11,7 @@ const routineItemSchema = new Schema(
     reps: { type: Number, min: 1, max: 100 },
     sets: { type: Number, min: 1, max: 50 },
     weightKg: { type: Number, min: 0, max: 500 },
+    unseen: { type: Boolean, default: false },
   },
   { _id: false },
 );

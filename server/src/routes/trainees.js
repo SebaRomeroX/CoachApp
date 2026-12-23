@@ -62,7 +62,7 @@ router.post('/:id/routine', async (req, res) => {
     throw new HttpError(409, 'Exercise is already in the routine');
   }
 
-  trainee.routine.push(item);
+  trainee.routine.push({ ...item, unseen: true });
   await trainee.save();
   res.status(201).json(trainee);
 });
@@ -73,7 +73,11 @@ router.patch('/:id/routine/:exerciseId', async (req, res) => {
   if (index === -1) throw new HttpError(404, 'Routine item not found');
 
   const params = parseRoutineParams(req.body);
-  trainee.routine.splice(index, 1, { exerciseId: req.params.exerciseId, ...params });
+  trainee.routine.splice(index, 1, {
+    exerciseId: req.params.exerciseId,
+    ...params,
+    unseen: true,
+  });
 
   await trainee.save();
   res.json(trainee);
