@@ -213,6 +213,9 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 Newest first. One entry per working session: date, what happened, what's next.
 
 2026-12-23
+- Trainee home/profile no longer exposes notes: GET /api/me omits notes and the
+  trainee card shows only name, DNI, email and added date plus routine. Notes stay
+  coach-only.
 - Trainee profile: login screen has Coach/Trainee switch. Trainees sign in with DNI
   only (POST /api/auth/trainee-login); server issues a role-bearing cookie. Trainee
   home shows only their own read-only info card + routine (GET /api/me returns own

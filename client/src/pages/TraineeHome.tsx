@@ -85,7 +85,6 @@ export function TraineeHome({ name, onLogout }: Props) {
             <div className="details">
               <p className="detail-line">{trainee.dni}</p>
               {trainee.email && <p className="detail-line">{trainee.email}</p>}
-              {trainee.notes && <p className="detail-line">{`"${trainee.notes}"`}</p>}
               <p className="detail-line detail-added">
                 <span className="detail-key">Added</span>{' '}
                 {new Date(trainee.createdAt).toLocaleDateString()}

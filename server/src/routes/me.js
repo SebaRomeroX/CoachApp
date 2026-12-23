@@ -7,7 +7,7 @@ const router = Router();
 
 /** Read-only profile for the signed-in trainee: own data plus routine exercises. */
 router.get('/', async (req, res) => {
-  const trainee = await Trainee.findById(req.user.id);
+  const trainee = await Trainee.findById(req.user.id).select('-notes');
   if (!trainee) throw new HttpError(401, 'Not authenticated');
 
   const exerciseIds = [...new Set(trainee.routine.map((item) => item.exerciseId))];
