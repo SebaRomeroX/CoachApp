@@ -3,7 +3,7 @@ COACHAPP — ROADMAP
 Body workout trainer ↔ student platform
 ================================================================================
 Version: v0.1.0 (frontend iteration 1, tagged 2026-12-02)
-Last updated: 2026-12-02
+Last updated: 2026-12-23
 
 
 --------------------------------------------------------------------------------
@@ -32,6 +32,9 @@ Core flow (v1)
 Principles
 ----------
 - MINIMALISM FIRST : every screen earns its place. If it isn't used weekly, cut it.
+- MOBILE-FIRST : design and build for phones first. Base CSS targets small screens;
+  enhance for larger screens with `min-width` media queries. Comfortable tap targets,
+  no horizontal overflow at 320px, dialogs fit the viewport.
 - MINIMUM DEPENDENCIES : prefer stdlib/node built-ins over packages. Justify each dep.
 - Boring tech : no state-management library, no CSS framework, no ORM magic.
 - Data model is the product : get schemas right before building UI.
@@ -53,7 +56,7 @@ Stack (proposed, confirm in Decisions)
 - R : React + TypeScript (Vite dev server)
 - N : Node.js
 - Auth : JWT-style token, password hashing via node:crypto (scrypt)
-- Styling : plain CSS, one stylesheet, CSS variables for theme
+- Styling : plain CSS, one stylesheet, CSS variables for theme; mobile-first
 
 Proposed layout (v0.2.0)
 ------------------------
@@ -187,6 +190,9 @@ D-018 | 2026-12-20 | ACCEPTED | Exercise groups live on the coach document, seed
         defaults (push, pull, legs, core, full body); the coach can add or remove groups |
         Exercises store the group name; removing a group ungroups its exercises instead of
         deleting them. GET/POST/DELETE /api/groups.
+D-019 | 2026-12-23 | ACCEPTED | Mobile-first responsive web UI (not a native app): base CSS is
+        the phone layout, `min-width` media queries enhance for wider screens | Coach works
+        from a phone; ensures no overflow at 320px, readable dialogs and touch-friendly rows.
 
 Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 
@@ -195,6 +201,13 @@ Rule: never delete a decision. Mark it SUPERSEDED and point to the new ID.
 4. DEV LOG
 --------------------------------------------------------------------------------
 Newest first. One entry per working session: date, what happened, what's next.
+
+2026-12-23
+- Mobile-first made explicit in project guidance (Principle + D-019) and CSS:
+  base rules are the phone layout, `@media (min-width: 640px)` widens. Panels stack
+  in one column below 640px, tighter page/panel/dialog padding on phones, import
+  banner stacks, dialogs fit within the viewport and scroll, routine parameter
+  fields can wrap, delete targets bumped to 2rem, long emails wrap.
 
 2026-12-20
 - Exercise list rows (panel and manage dialog) reserve a fixed meta line, so rows
@@ -339,6 +352,7 @@ LATER
 7. CONVENTIONS
 --------------------------------------------------------------------------------
 Commits      : imperative, scoped — "server: add user model", "client: login page"
+CSS          : mobile-first; base rules are the phone layout, widen with min-width queries
 Branches     : main is always runnable; feature branches for anything > 1 commit
 API          : /api/<resource>, JSON only, errors as { error: "message" }
 Naming       : camelCase in JS, snake-free; models singular (User, Routine)
